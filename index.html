@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIP-C01 Field Notes</title>
+<meta name="description" content="Compact study notes for the AWS Certified Generative AI Developer – Professional (AIP-C01) exam: per-domain rules, ladders, key limits and out-of-scope distractors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: a study reference. Header with the domain-weight bar, sticky filter bar, then one section per domain made of
+   "the question says → pick → why" rows that stack on phones. Highlighter marks the answer, ink-blue marks structure. */
+:root {
+  --paper: #f5f6f8;
+  --surface: #ffffff;
+  --ink: #1a2230;
+  --muted: #5b6678;
+  --rule: #dde2ea;
+  --accent: #2c4c9c;
+  --accent-soft: #e6ecf8;
+  --mark: #ffe48a;
+  --mark-ink: #1a2230;
+  --warn: #9a5500;
+  --warn-soft: #fbefdd;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --s-xs: 0.78rem; --s-sm: 0.875rem; --s-md: 1rem; --s-lg: 1.25rem; --s-xl: 1.7rem; --s-2xl: 2.6rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #12161c; --surface: #191e26; --ink: #e4e8ef; --muted: #9aa5b5; --rule: #2a313c;
+    --accent: #93acf0; --accent-soft: #1f2a42; --mark: #6b5814; --mark-ink: #fff4cc;
+    --warn: #f2b866; --warn-soft: #3a2a12; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #12161c; --surface: #191e26; --ink: #e4e8ef; --muted: #9aa5b5; --rule: #2a313c;
+  --accent: #93acf0; --accent-soft: #1f2a42; --mark: #6b5814; --mark-ink: #fff4cc;
+  --warn: #f2b866; --warn-soft: #3a2a12; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-body); font-size: var(--s-md); line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--paper);
+}
+.wrap {
+  max-width: 1060px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+p { margin: 0; }
+a { color: var(--accent); }
+code {
+  font-family: var(--font-mono); font-size: 0.86em; background: var(--accent-soft);
+  padding: 0.05em 0.35em; border-radius: 4px; overflow-wrap: anywhere;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+/* Header */
+header.top { padding-block: 2.6rem 1.6rem; }
+.eyebrow {
+  font-family: var(--font-mono); font-size: var(--s-xs); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted);
+}
+header.top h1 { font-size: var(--s-2xl); font-weight: 700; letter-spacing: -0.02em; margin-top: 0.4rem; }
+.deck { font-size: var(--s-lg); color: var(--muted); max-width: 46ch; margin-top: 0.7rem; line-height: 1.4; }
+.facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin-top: 1.3rem; font-size: var(--s-sm); color: var(--muted); }
+.facts b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Domain weight bar */
+.weights { margin-top: 1.8rem; }
+.weights .label { font-size: var(--s-xs); color: var(--muted); margin-bottom: 0.45rem; font-family: var(--font-mono); letter-spacing: 0.04em; }
+.bar { display: flex; gap: 3px; border-radius: 6px; overflow: hidden; }
+.bar a {
+  display: flex; flex-direction: column; justify-content: flex-end; min-width: 0;
+  padding: 0.55rem 0.6rem; text-decoration: none; color: var(--ink);
+  background: color-mix(in srgb, var(--accent) var(--w-mix), var(--surface));
+  font-size: var(--s-xs); line-height: 1.25;
+}
+.bar a .pct { font-family: var(--font-display); font-weight: 700; font-size: var(--s-lg); font-variant-numeric: tabular-nums; }
+.bar a .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar a.hi { color: var(--paper); }
+.bar a:hover .nm { text-decoration: underline; }
+
+/* Sticky filter bar */
+.toolbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--rule);
+}
+.toolbar .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; padding-block: 0.65rem; }
+.search { flex: 1 1 260px; min-width: 0; position: relative; }
+.search input {
+  width: 100%; font: inherit; font-size: var(--s-sm); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 0.55rem 0.8rem 0.55rem 2.1rem;
+}
+.search input::placeholder { color: var(--muted); }
+.search svg { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 2; }
+.jump { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.jump a {
+  font-family: var(--font-mono); font-size: var(--s-xs); text-decoration: none; color: var(--ink);
+  padding: 0.3rem 0.55rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface);
+}
+.jump a:hover { border-color: var(--accent); color: var(--accent); }
+.count { font-size: var(--s-xs); color: var(--muted); font-variant-numeric: tabular-nums; min-width: 8ch; }
+
+/* Sections */
+main { padding-block: 1.2rem 3rem; display: grid; gap: 2.8rem; }
+section > .sec-head { display: block; padding-bottom: 0.7rem; border-bottom: 2px solid var(--ink); margin-bottom: 1.2rem; }
+section > .sec-head h2 { display: inline; font-size: var(--s-xl); font-weight: 600; letter-spacing: -0.01em; margin-right: 0.8rem; }
+section > .sec-head .tag { display: inline-block; font-family: var(--font-mono); font-size: var(--s-xs); color: var(--accent); letter-spacing: 0.04em; vertical-align: 0.25em; }
+section > .sec-head .sub { color: var(--muted); font-size: var(--s-sm); max-width: 70ch; margin-top: 0.45rem; }
+.group + .group { margin-top: 1.7rem; }
+.group h3 { font-size: var(--s-md); font-weight: 600; margin-bottom: 0.5rem; color: var(--accent); }
+
+/* Rule rows */
+.rules { display: grid; }
+.rule {
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 0.3rem 1.2rem;
+  padding-block: 0.6rem; border-top: 1px solid var(--rule); font-size: var(--s-sm);
+}
+.rule.head { border-top: 0; padding-block: 0 0.35rem; font-family: var(--font-mono); font-size: var(--s-xs); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+.rule .pick { font-weight: 600; }
+.rule .pick strong, .ladder .flipto strong {
+  background: linear-gradient(transparent 52%, var(--mark) 52%); color: inherit; padding: 0 0.1em; font-weight: 600;
+}
+.rule .why { color: var(--muted); }
+.chk {
+  display: inline-block; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.03em;
+  color: var(--warn); background: var(--warn-soft); border-radius: 4px; padding: 0.05rem 0.35rem; margin-left: 0.25rem;
+  vertical-align: 0.1em; white-space: nowrap;
+}
+
+/* Reading the question */
+.intro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.2rem 2rem; }
+.intro-grid > div { min-width: 0; }
+.steps { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.55rem; font-size: var(--s-sm); }
+.steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+.fails { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.4rem; font-size: var(--s-sm); }
+.fails li { padding-left: 1rem; position: relative; }
+.fails li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 0.45rem; height: 2px; background: var(--accent); }
+.intro-grid h3 { font-size: var(--s-md); font-weight: 600; margin-bottom: 0.6rem; }
+
+/* Ladders */
+.ladders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
+.ladder { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 1rem 1.1rem; display: grid; gap: 0.55rem; min-width: 0; font-size: var(--s-sm); }
+.ladder h3 { font-size: var(--s-md); font-weight: 600; }
+.ladder .axis { font-family: var(--font-mono); font-size: var(--s-xs); color: var(--muted); }
+.ladder ol { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.ladder ol li { background: var(--accent-soft); border-radius: 5px; padding: 0.2rem 0.5rem; font-weight: 500; }
+.ladder ol li + li::before { content: "<"; color: var(--muted); font-family: var(--font-mono); margin-right: 0.45rem; margin-left: -0.05rem; }
+.ladder ol.seq li + li::before { content: "→"; }
+.ladder ol { counter-reset: none; }
+.ladder .flip { color: var(--muted); }
+.ladder .flip b { color: var(--ink); font-weight: 600; }
+
+/* Numbers */
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: var(--s-sm); min-width: 520px; }
+th, td { text-align: left; padding: 0.55rem 0.9rem; border-top: 1px solid var(--rule); vertical-align: top; }
+thead th { border-top: 0; font-family: var(--font-mono); font-size: var(--s-xs); color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 500; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+td.n { font-variant-numeric: tabular-nums; }
+
+/* Distractors */
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chips span { font-size: var(--s-sm); padding: 0.25rem 0.6rem; border: 1px dashed var(--muted); border-radius: 6px; color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent); }
+.note { font-size: var(--s-sm); color: var(--muted); margin-top: 0.8rem; max-width: 70ch; }
+
+/* Diagrams */
+.diagrams { display: grid; gap: 2.2rem; }
+.diagram { margin: 0; display: grid; gap: 0.7rem; min-width: 0; }
+.diagram figcaption { display: grid; gap: 0.25rem; max-width: 75ch; }
+.diagram figcaption h3 { font-size: var(--s-lg); font-weight: 600; }
+.diagram figcaption .dom { font-family: var(--font-mono); font-size: var(--s-xs); color: var(--accent); letter-spacing: 0.04em; }
+.diagram figcaption p { font-size: var(--s-sm); color: var(--muted); }
+.diagram .frame { display: block; overflow-x: auto; background: #ffffff; border: 1px solid var(--rule); border-radius: 10px; padding: 0.6rem; }
+.diagram .frame img { display: block; width: 100%; min-width: 640px; height: auto; }
+.diagram .open { font-size: var(--s-xs); }
+
+/* About */
+.about { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.2rem 2rem; font-size: var(--s-sm); }
+.about > div { min-width: 0; display: grid; gap: 0.6rem; align-content: start; }
+.about h3 { font-size: var(--s-md); font-weight: 600; }
+.about ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; }
+footer { border-top: 1px solid var(--rule); padding-block: 1.4rem 2.4rem; font-size: var(--s-xs); color: var(--muted); }
+
+.empty { padding: 2rem 0; color: var(--muted); }
+
+@media (max-width: 640px) {
+  header.top h1 { font-size: 2rem; }
+  .rule { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; padding-block: 0.75rem; }
+  .rule.head { display: none; }
+  .rule .cue { color: var(--muted); font-size: var(--s-xs); text-transform: none; }
+  .rule .cue::before { content: "Question says: "; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; }
+  .bar a { padding: 0.5rem 0.4rem; }
+  .bar a .nm { display: none; }
+  .bar a .pct { font-size: var(--s-md); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jump a, .search input { transition: border-color 0.15s ease, color 0.15s ease; }
+}
+@page { size: A4; margin: 14mm 12mm; }
+@media print {
+  :root:not([data-theme="print"]) {
+    --paper: #ffffff; --surface: #ffffff; --ink: #1a2230; --muted: #5b6678; --rule: #dde2ea;
+    --accent: #2c4c9c; --accent-soft: #e6ecf8; --mark: #ffe48a; --mark-ink: #1a2230;
+    --warn: #9a5500; --warn-soft: #fbefdd; color-scheme: light;
+  }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html { font-size: 10.5px; }
+  body { line-height: 1.45; }
+  .rule { padding-block: 0.4rem; }
+  .group + .group { margin-top: 1.1rem; }
+  .ladders { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; }
+  .ladder { padding: 0.7rem 0.8rem; }
+  body::before, .toolbar, #empty { display: none !important; }
+  header.top { padding-block: 0 1rem; }
+  main { gap: 2rem; padding-block: 0.6rem 0; }
+  .rule, .ladder, tr, .fails li, .steps li, .diagram { break-inside: avoid; }
+  .diagram .frame { overflow: visible; padding: 0; border: 0; }
+  .diagram .frame img { min-width: 0; }
+  .diagram .open { display: none; }
+  .sec-head, .group h3, .rule.head { break-after: avoid; }
+  .ladder { border-color: var(--rule); }
+  a { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">AWS Certified Generative AI Developer – Professional · AIP-C01</p>
+    <h1>AIP-C01 Field Notes</h1>
+    <p class="deck">The rules that decide the answer, one exam domain at a time. Compact notes from a first-attempt pass in December 2026.</p>
+    <div class="facts">
+      <span><b>75</b> questions (65 scored, 10 unscored)</span>
+      <span><b>180</b> minutes</span>
+      <span>pass <b>750</b> on a 100–1,000 scale</span>
+      <span>compensatory: pass overall, not per domain</span>
+      <span>no penalty for guessing</span>
+    </div>
+    <div class="weights">
+      <p class="label">SHARE OF SCORED QUESTIONS, FROM THE OFFICIAL EXAM GUIDE</p>
+      <nav class="bar" aria-label="Exam domains by weight">
+        <a href="#d1" class="hi" style="flex:31; --w-mix:88%"><span class="pct">31%</span><span class="nm">D1 · FM integration, data, compliance</span></a>
+        <a href="#d2" class="hi" style="flex:26; --w-mix:74%"><span class="pct">26%</span><span class="nm">D2 · Implementation, integration</span></a>
+        <a href="#d3" style="flex:20; --w-mix:46%"><span class="pct">20%</span><span class="nm">D3 · Safety, security, governance</span></a>
+        <a href="#d4" style="flex:12; --w-mix:30%"><span class="pct">12%</span><span class="nm">D4 · Operational efficiency</span></a>
+        <a href="#d5" style="flex:11; --w-mix:18%"><span class="pct">11%</span><span class="nm">D5 · Testing, troubleshooting</span></a>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <label class="search" for="filter">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="filter" type="search" placeholder="Filter rules: PII, cache, Cognito, 429, chunking…" autocomplete="off" aria-label="Filter rules">
+    </label>
+    <nav class="jump" aria-label="Sections">
+      <a href="#read">Reading</a><a href="#d1">D1</a><a href="#d2">D2</a><a href="#d3">D3</a><a href="#d4">D4</a><a href="#d5">D5</a><a href="#diagrams">Diagrams</a><a href="#ladders">Ladders</a><a href="#numbers">Numbers</a><a href="#distractors">Out of scope</a>
+    </nav>
+    <span class="count" id="count" aria-live="polite"></span>
+  </div>
+</div>
+
+<main class="wrap" id="main">
+
+  <section id="read" data-sec>
+    <div class="sec-head">
+      <h2>Reading a question</h2>
+      <span class="tag">ALL DOMAINS</span>
+      <p class="sub">Most questions are a business scenario with hard numbers, and every option is a complete, plausible architecture. Knowing the services gets you to two good options. The point goes to whoever finds the one detail that rules out the other.</p>
+    </div>
+    <div class="intro-grid">
+      <div class="f">
+        <h3>For every question</h3>
+        <ol class="steps">
+          <li>Number the requirements in the stem: scale, latency, cost, compliance, and the qualifier (MOST cost-effective, LEAST operational overhead). The last clause is where most points are lost.</li>
+          <li>Tick each option against every requirement. Stop looking for the right answer and start looking for the detail that kills each wrong one.</li>
+          <li>Two options still fit? The familiar or hand-built one is usually the distractor. "LEAST operational overhead" points at the managed, native feature.</li>
+          <li>Never leave a blank. On multiple-response questions select exactly the number asked: you only get credit if you pick every correct option.</li>
+          <li>Pacing: about 2 minutes per question on the first pass, flag anything that passes 3 minutes, keep 25–30 minutes for the flags.</li>
+        </ol>
+      </div>
+      <div class="f">
+        <h3>How a wrong option fails (usually on one detail)</h3>
+        <ul class="fails">
+          <li><b>Wrong order:</b> PII is removed after the model call instead of before it.</li>
+          <li><b>Wrong model capability:</b> a text-only model such as Nova Micro is offered for video.</li>
+          <li><b>A mechanism described wrongly:</b> for example, cross-Region inference described as "round robin".</li>
+          <li><b>A component nobody needs:</b> an accelerator or an extra endpoint that adds cost and nothing else.</li>
+          <li><b>Do-it-yourself where a managed feature exists:</b> Route 53 failover and a second stack instead of a cross-Region inference profile.</li>
+          <li><b>One requirement missed:</b> everything fits except the residency rule, the latency target or the audit trail.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="group" style="margin-top:2rem">
+      <h3>Qualifier words and what they point at</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">"make it impossible", "even if an admin grants it"</p><p class="pick"><strong>Service control policy (SCP)</strong></p><p class="why">Preventive and applies regardless of IAM. SCPs only restrict; they never grant.</p></div>
+        <div class="rule f"><p class="cue">"find existing … and fix them"</p><p class="pick"><strong>AWS Config</strong> rule + remediation</p><p class="why">Detective. Config finds and fixes after the fact, it doesn't prevent.</p></div>
+        <div class="rule f"><p class="cue">"must never cross the internet"</p><p class="pick"><strong>Interface VPC endpoint</strong> + <code>aws:SourceVpce</code></p><p class="why">NAT traffic is internet traffic. <code>aws:SourceIp</code> doesn't prove a private path.</p></div>
+        <div class="rule f"><p class="cue">"which principal read which object"</p><p class="pick"><strong>CloudTrail data events</strong></p><p class="why">VPC Flow Logs show IPs, not principals. S3 server access logs are best-effort and can lag by hours.</p></div>
+        <div class="rule f"><p class="cue">"unusual API activity", "MOST automated"</p><p class="pick"><strong>CloudTrail Insights</strong></p><p class="why">Learns API call and error rates. It doesn't see token counts.</p></div>
+        <div class="rule f"><p class="cue">"unusual for the time of day", "without retuning thresholds"</p><p class="pick"><strong>CloudWatch anomaly detection</strong></p><p class="why">Learns the normal band of one metric. A static alarm can't follow a daily pattern.</p></div>
+        <div class="rule f"><p class="cue">"results viewed later", minutes per item</p><p class="pick"><strong>Async:</strong> S3 or SQS → Lambda → store the result</p><p class="why">Pushing status over WebSocket or holding a sync call open is the trap.</p></div>
+        <div class="rule f"><p class="cue">"each consumer receives every message"</p><p class="pick"><strong>SNS or EventBridge → one SQS queue per consumer</strong></p><p class="why">One shared queue delivers each message to one consumer only.</p></div>
+        <div class="rule f"><p class="cue">"the same event can arrive twice"</p><p class="pick"><strong>Idempotency key</strong>, acknowledge fast, process async</p><p class="why">Retrying senders (webhooks, at-least-once queues) will duplicate.</p></div>
+        <div class="rule f"><p class="cue">"only unlabeled domain text"</p><p class="pick"><strong>Continued pre-training</strong></p><p class="why">Fine-tuning needs labeled prompt-response pairs.</p></div>
+        <div class="rule f"><p class="cue">"no user may see the new model yet"</p><p class="pick"><strong>Shadow testing</strong></p><p class="why">Canary exposes real users. Shadow mirrors traffic and discards the answers.</p></div>
+        <div class="rule f"><p class="cue">"different words, same meaning"</p><p class="pick">Metric: <strong>BERTScore</strong> · Cost: <strong>semantic cache</strong></p><p class="why">ROUGE and BLEU count overlapping words. An exact-match cache misses paraphrases.</p></div>
+        <div class="rule f"><p class="cue">"subjective quality", "no human reviewers", at scale</p><p class="pick"><strong>LLM-as-a-judge</strong></p><p class="why">Use a different model as the judge than the one being evaluated.</p></div>
+        <div class="rule f"><p class="cue">"the output must show the real value again"</p><p class="pick"><strong>Tokenization</strong>, re-insert after the model call</p><p class="why">Hashing and masking can't be reversed.</p></div>
+        <div class="rule f"><p class="cue">answers stop mid-sentence, "no errors"</p><p class="pick"><code>stopReason</code> = <strong><code>max_tokens</code></strong></p><p class="why">Raise the output limit or ask for shorter output. Nothing failed, so retries won't help.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="d1" data-sec>
+    <div class="sec-head">
+      <h2>Foundation model integration, data management, compliance</h2>
+      <span class="tag">DOMAIN 1 · 31%</span>
+      <p class="sub">The heaviest domain: picking and customizing models, getting data in shape, vector stores and retrieval.</p>
+    </div>
+
+    <div class="group">
+      <h3>Choose and customize the model</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">Facts change often, answers must cite sources</p><p class="pick"><strong>RAG</strong> with Bedrock Knowledge Bases</p><p class="why">Fine-tuning bakes in yesterday's facts and gives no citations.</p></div>
+        <div class="rule f"><p class="cue">Change style or format, labeled examples exist</p><p class="pick"><strong>Fine-tuning</strong> (LoRA adapters as the cheaper variant)</p><p class="why">Try prompt engineering first; fine-tune when prompts can't hold the pattern.</p></div>
+        <div class="rule f"><p class="cue">A small, cheap model that answers like a large one for one task</p><p class="pick"><strong>Bedrock Model Distillation</strong></p><p class="why">The large model teaches the small one; you serve the small one.</p></div>
+        <div class="rule f"><p class="cue">Switch Bedrock models without a code change</p><p class="pick"><strong>Converse API</strong> + model ID in <strong>AppConfig</strong></p><p class="why">One request format across providers. <code>InvokeModel</code> bodies differ per model.</p></div>
+        <div class="rule f"><p class="cue">Model fine-tuned elsewhere, serverless, already on the Bedrock API</p><p class="pick"><strong>Custom Model Import</strong><span class="chk">check docs</span></p><p class="why">SageMaker Serverless Inference has no GPUs. Supported architectures are limited.</p></div>
+        <div class="rule f"><p class="cue">Send easy prompts to a cheaper model of the same family</p><p class="pick"><strong>Intelligent Prompt Routing</strong><span class="chk">check docs</span></p><p class="why">Routes within one model family only. Across families, build a classifier or cascade in Lambda.</p></div>
+        <div class="rule f"><p class="cue">More model capacity, survive Regional throttling, least overhead</p><p class="pick"><strong>Cross-Region inference profile</strong> (geographic, e.g. EU, when residency applies)</p><p class="why">Route 53 plus a second stack is the do-it-yourself distractor. SCPs must allow every destination Region.</p></div>
+        <div class="rule f"><p class="cue">Steady, predictable high volume, or capacity must be guaranteed</p><p class="pick"><strong>Provisioned Throughput</strong></p><p class="why">Paid whether used or not. Doesn't work with inference profiles.</p></div>
+        <div class="rule f"><p class="cue">The input is images or video</p><p class="pick">A <strong>multimodal model</strong> (e.g. Nova Lite or Pro, Claude for images)</p><p class="why">Nova Micro is text-only. Check the model's input types before anything else.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Process the data</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">Documents, images, audio or video into structured output, least overhead</p><p class="pick"><strong>Bedrock Data Automation (BDA)</strong></p><p class="why">Video standard output covers summaries, chapters, transcript and text in the video. Also works as a Knowledge Base parser for charts and tables.</p></div>
+        <div class="rule f"><p class="cue">The same video task, but people or celebrities must be recognized</p><p class="pick"><strong>Rekognition</strong> in a Step Functions pipeline (+ Transcribe, Bedrock)</p><p class="why">The flip: BDA's standard output doesn't include face or celebrity recognition.</p></div>
+        <div class="rule f"><p class="cue">Forms and tables from scanned documents</p><p class="pick"><strong>Textract</strong></p><p class="why">Messy, unstructured input causes inconsistent answers. Fix the input before adding guardrails.</p></div>
+        <div class="rule f"><p class="cue">Your own entity types (product names, part numbers)</p><p class="pick"><strong>Comprehend custom entity recognizer</strong></p><p class="why">Built-in entity detection only knows generic types (people, places, dates).</p></div>
+        <div class="rule f"><p class="cue">Speech to text, with timestamps</p><p class="pick"><strong>Transcribe</strong></p><p class="why">Comprehend works on text only.</p></div>
+        <div class="rule f"><p class="cue">Data quality rules on ETL jobs and catalog tables</p><p class="pick"><strong>Glue Data Quality</strong> (DQDL rules, anomaly detection)</p><p class="why">Athena queries plus a Lambda is the hand-built distractor.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Pick the vector store by its dominant need</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">RAG with the least operational overhead</p><p class="pick"><strong>Bedrock Knowledge Bases</strong></p><p class="why">Managed ingestion, chunking, embedding and retrieval.</p></div>
+        <div class="rule f"><p class="cue">Serverless, with hybrid keyword + vector search</p><p class="pick"><strong>OpenSearch Serverless</strong></p><p class="why">Hybrid search catches exact IDs and codes that embeddings blur.</p></div>
+        <div class="rule f"><p class="cue">Tens of millions of users, tuning, very high query rates</p><p class="pick"><strong>OpenSearch Service</strong> (k-NN)</p><p class="why">More queries per second: add replicas. Memory pressure: quantize vectors.</p></div>
+        <div class="rule f"><p class="cue">Vectors next to relational data, SQL joins</p><p class="pick"><strong>Aurora PostgreSQL + pgvector</strong></p><p class="why">At very large scale it loses to OpenSearch.</p></div>
+        <div class="rule f"><p class="cue">Answers depend on relationships between entities</p><p class="pick"><strong>Neptune Analytics</strong> (GraphRAG)</p><p class="why">It doesn't query relational databases. For those, use Knowledge Bases structured data retrieval.</p></div>
+        <div class="rule f"><p class="cue">Lowest cost, large corpus, rarely queried</p><p class="pick"><strong>S3 Vectors</strong><span class="chk">check docs</span></p><p class="why">A newer service. Check its limits and connectors before you rely on it.</p></div>
+        <div class="rule f"><p class="cue">Keep the index current</p><p class="pick"><strong>Event-driven incremental sync</strong></p><p class="why">Re-embed everything only when the embedding model changes.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Fix retrieval at the stage that breaks</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">The answer isn't in the index at all</p><p class="pick">Fix <strong>sources, sync and parsing</strong></p><p class="why">Reranking can't rank a chunk that was never indexed.</p></div>
+        <div class="rule f"><p class="cue">Indexed, but not in the top results; exact IDs or codes</p><p class="pick"><strong>Hybrid search</strong> + a <strong>reranking model</strong></p><p class="why">More chunks per query adds noise, not precision.</p></div>
+        <div class="rule f"><p class="cue">Comparison or multi-part questions</p><p class="pick"><strong>Query decomposition</strong></p><p class="why">One embedding of a compound question matches neither part well.</p></div>
+        <div class="rule f"><p class="cue">Mixed topics inside one document</p><p class="pick"><strong>Semantic chunking</strong></p><p class="why">Fixed-size chunks cut across topic boundaries.</p></div>
+        <div class="rule f"><p class="cue">Long, uniform text; small chunks lose context</p><p class="pick"><strong>Hierarchical chunking</strong> (small child, large parent)</p><p class="why">Searches the small chunk, returns the larger parent for context.</p></div>
+        <div class="rule f"><p class="cue">Very irregular document structure</p><p class="pick">A <strong>custom chunking Lambda</strong></p><p class="why">Built-in strategies assume some regularity.</p></div>
+        <div class="rule f"><p class="cue">Results per tenant, date or category</p><p class="pick"><strong>Metadata filters</strong> on retrieval</p><p class="why">Separate indexes per tenant add overhead for the same effect.</p></div>
+        <div class="rule f"><p class="cue">Retrieved chunks into your own prompt · a cited answer in one call</p><p class="pick"><strong><code>Retrieve</code></strong> · <strong><code>RetrieveAndGenerate</code></strong></p><p class="why">Pick by who writes the final prompt: you, or the service.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Prompts</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">Versioned, reusable prompts; a different tone per business unit</p><p class="pick"><strong>Bedrock Prompt Management</strong> (versions, variants)</p><p class="why">System-prompt variables in code are the hand-built distractor.</p></div>
+        <div class="rule f"><p class="cue">Multi-step prompt logic without writing orchestration code</p><p class="pick"><strong>Bedrock Prompt Flows</strong></p><p class="why">Step Functions works too, but it's more to build for prompt-only chains.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="d2" data-sec>
+    <div class="sec-head">
+      <h2>Implementation and integration</h2>
+      <span class="tag">DOMAIN 2 · 26%</span>
+      <p class="sub">How requests travel, agents, APIs, identity and the developer tooling around them.</p>
+    </div>
+
+    <div class="group">
+      <h3>Request patterns</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">The user waits, answer in seconds</p><p class="pick"><strong>Sync:</strong> API Gateway → Lambda → Converse</p><p class="why">A Step Functions router on the real-time path adds latency for nothing.</p></div>
+        <div class="rule f"><p class="cue">The user waits for long generated text</p><p class="pick"><strong>Streaming</strong> (<code>ConverseStream</code>)</p><p class="why">Cuts time to first token. Total time stays the same.</p></div>
+        <div class="rule f"><p class="cue">Bulk job, results by tomorrow morning</p><p class="pick"><strong>Batch inference</strong> (S3 in, S3 out)<span class="chk">check docs</span></p><p class="why">About 50% cheaper than on-demand. Minimum record counts depend on the model.</p></div>
+        <div class="rule f"><p class="cue">A model that only offers asynchronous invocation (video, some audio and embeddings)</p><p class="pick"><strong><code>StartAsyncInvoke</code></strong></p><p class="why">Batch inference is for discounted bulk jobs, a different thing.</p></div>
+        <div class="rule f"><p class="cue">Sudden traffic spikes would overload the backend</p><p class="pick"><strong>SQS</strong> buffer between the API and the workers</p><p class="why">API Gateway calls backends synchronously and buffers nothing.</p></div>
+        <div class="rule f"><p class="cue">Process each item of a list</p><p class="pick">Step Functions <strong>Map</strong> state</p><p class="why">Parallel is for a fixed set of different branches.</p></div>
+        <div class="rule f"><p class="cue">A step waits hours or days (human approval)</p><p class="pick"><strong>Standard</strong> workflow + <code>.waitForTaskToken</code></p><p class="why">Express runs at most 5 minutes and supports neither <code>.sync</code> nor <code>.waitForTaskToken</code>.</p></div>
+        <div class="rule f"><p class="cue">Wait for a long async job, no Lambda may sit waiting</p><p class="pick">Standard: start → <strong>Wait</strong> → check status → loop</p><p class="why">A Lambda that polls pays for idle time and hits the 15-minute limit.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Agents</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">The app must take actions (call APIs), not only answer</p><p class="pick">An <strong>agent</strong>, with the knowledge base as one tool</p><p class="why">A knowledge base alone can only answer.</p></div>
+        <div class="rule f"><p class="cue">Host agent code with managed scaling and session isolation</p><p class="pick"><strong>AgentCore Runtime</strong></p><p class="why">Container contract: port 8080, <code>/invocations</code> and <code>/ping</code>.</p></div>
+        <div class="rule f"><p class="cue">Turn existing APIs or Lambda functions into agent tools</p><p class="pick"><strong>AgentCore Gateway</strong> (MCP tools)</p><p class="why">Writing one wrapper per API is the hand-built distractor.</p></div>
+        <div class="rule f"><p class="cue">Who the agent's user is; tokens for outbound tools</p><p class="pick"><strong>AgentCore Identity</strong></p><p class="why">Identity Center is for your workforce in AWS, not for agent users.</p></div>
+        <div class="rule f"><p class="cue">The agent reads resources in many accounts</p><p class="pick"><strong>Outbound credentials:</strong> AssumeRole into a role per account</p><p class="why">SCPs never grant permissions, they only restrict.</p></div>
+        <div class="rule f"><p class="cue">Pass conversation context with each request (Bedrock Agents)</p><p class="pick"><code>sessionState.promptSessionAttributes</code> on <strong><code>InvokeAgent</code></strong></p><p class="why">A database round trip per turn adds latency at high session counts.</p></div>
+        <div class="rule f"><p class="cue">Each request needs exactly one specialist · a request needs several subtasks</p><p class="pick"><strong>Routing</strong> · <strong>orchestrator-workers</strong></p><p class="why">Orchestrating when one specialist suffices adds cost and latency.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>APIs and identity</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">Different limits per customer tier</p><p class="pick">API Gateway <strong>usage plans</strong> + API keys</p><p class="why">WAF rate rules are for per-IP abuse, not for tiers.</p></div>
+        <div class="rule f"><p class="cue">Per-IP floods, SQL injection, bots</p><p class="pick"><strong>AWS WAF</strong> on REST API, ALB, CloudFront, AppSync or Cognito</p><p class="why">WAF can't attach to an HTTP API or an NLB.</p></div>
+        <div class="rule f"><p class="cue">Needs caching, WAF, usage plans, request validation or body mapping</p><p class="pick"><strong>REST API</strong>, not HTTP API</p><p class="why">HTTP APIs lack all five.</p></div>
+        <div class="rule f"><p class="cue">Switch between providers, including third-party HTTP APIs, with caching</p><p class="pick">REST API <strong>non-proxy integrations + mapping templates</strong> + stage cache</p><p class="why">Converse + AppConfig covers Bedrock models only.</p></div>
+        <div class="rule f"><p class="cue">Your own employees</p><p class="pick"><strong>IAM Identity Center</strong></p><p class="why">One identity source per organization. Not for customers.</p></div>
+        <div class="rule f"><p class="cue">Your app's customers, including their companies' own IdPs</p><p class="pick"><strong>Cognito user pool</strong></p><p class="why">Federates many SAML and OIDC providers.</p></div>
+        <div class="rule f"><p class="cue">The browser or device calls AWS directly</p><p class="pick"><strong>Cognito identity pool</strong> (temporary AWS credentials)</p><p class="why">AWS APIs need SigV4 with AWS credentials. A Lambda authorizer minting its own tokens can't produce them.</p></div>
+        <div class="rule f"><p class="cue">Add a tenant or tier the IdP doesn't hold</p><p class="pick">Cognito <strong>pre-token generation trigger</strong></p><p class="why">Never trust a tenant value the client sends in a header.</p></div>
+        <div class="rule f"><p class="cue">Service-to-service call, secure and lowest latency</p><p class="pick"><strong>IAM auth</strong> + resource policy + VPC endpoint</p><p class="why">A Lambda authorizer with a database lookup adds a hop to every call.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Build and ship</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">The same guardrails, logging and prompt standards across many teams</p><p class="pick">A shared <strong>CDK construct library</strong></p><p class="why">Copy-pasted templates drift.</p></div>
+        <div class="rule f"><p class="cue">Teams launch approved stacks themselves</p><p class="pick"><strong>Service Catalog</strong></p><p class="why">StackSets deploy for central teams; they're not a self-service catalog.</p></div>
+        <div class="rule f"><p class="cue">Generate tests in CI/CD; recognize GenAI error patterns</p><p class="pick"><strong>Amazon Q Developer</strong></p><p class="why">Named in the exam guide for both uses.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="d3" data-sec>
+    <div class="sec-head">
+      <h2>AI safety, security and governance</h2>
+      <span class="tag">DOMAIN 3 · 20%</span>
+      <p class="sub">Most questions here turn on the verb: find, remove, mask, block, prevent, detect.</p>
+    </div>
+
+    <div class="group">
+      <h3>Guardrails</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">Harmful categories, prompt attacks</p><p class="pick"><strong>Content filters</strong> (incl. prompt attack)</p><p class="why">Denied topics are for subjects, not harm categories.</p></div>
+        <div class="rule f"><p class="cue">A subject to stay away from (investment advice)</p><p class="pick"><strong>Denied topics</strong>, with a definition and sample phrases</p><p class="why">Word filters only catch exact terms.</p></div>
+        <div class="rule f"><p class="cue">Specific words or names</p><p class="pick"><strong>Word filters</strong></p><p class="why">Exact match, so cheap and predictable.</p></div>
+        <div class="rule f"><p class="cue">PII in prompts or responses</p><p class="pick"><strong>Sensitive information filters</strong>, block or mask</p><p class="why">"Must not include" → block. "Mask" → mask.</p></div>
+        <div class="rule f"><p class="cue">The answer isn't supported by the retrieved sources</p><p class="pick"><strong>Contextual grounding check</strong></p><p class="why">Targets hallucination, not PII.</p></div>
+        <div class="rule f"><p class="cue">Too many good answers blocked</p><p class="pick">Lower the <strong>filter strength</strong>, sharpen topic definitions</p><p class="why">"High everywhere" is the overcautious distractor.</p></div>
+        <div class="rule f"><p class="cue">Every model call must use the approved guardrail</p><p class="pick">IAM condition <strong><code>bedrock:GuardrailIdentifier</code></strong></p><p class="why">Enforced by policy, not by each team's code.</p></div>
+        <div class="rule f"><p class="cue">Guard content that doesn't go through a Bedrock model call</p><p class="pick"><strong><code>ApplyGuardrail</code></strong> API</p><p class="why">Evaluates any text against a guardrail, wherever it came from.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>PII and data protection</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue"><b>Find</b> sensitive data in S3</p><p class="pick"><strong>Macie</strong> (automated discovery, custom data identifiers)</p><p class="why">Macie finds; it never redacts. Remediate with EventBridge → Lambda.</p></div>
+        <div class="rule f"><p class="cue"><b>Remove</b> PII in the pipeline, before the model</p><p class="pick"><strong>Comprehend</strong> PII detection in a Lambda</p><p class="why">Order matters: redact before the FM call, not after.</p></div>
+        <div class="rule f"><p class="cue"><b>Mask or block</b> PII at inference</p><p class="pick"><strong>Guardrails</strong> sensitive information filters</p><p class="why">Applies to both the prompt and the response.</p></div>
+        <div class="rule f"><p class="cue">The model mustn't see it, the output needs it back</p><p class="pick"><strong>Tokenize</strong>, re-insert after</p><p class="why">Protect the mapping table as sensitive data itself.</p></div>
+        <div class="rule f"><p class="cue">Control over key policy, rotation, disabling the key</p><p class="pick"><strong>Customer managed KMS key</strong></p><p class="why">AWS owned and AWS managed keys don't give you the key policy.</p></div>
+        <div class="rule f"><p class="cue">Row- and column-level access to data lake tables</p><p class="pick"><strong>Lake Formation</strong></p><p class="why">Named in the exam guide for granular data access.</p></div>
+        <div class="rule f"><p class="cue">Will the model provider see our prompts?</p><p class="pick"><strong>No.</strong> Bedrock doesn't share content with model providers or train base models on it</p><p class="why">Retention depends on settings. Invocation logging is your own, separate choice.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Preventive and network controls</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue"><b>Prevent</b> in every account</p><p class="pick"><strong>SCP</strong></p><p class="why">IAM policies can be changed by admins; SCPs apply anyway.</p></div>
+        <div class="rule f"><p class="cue"><b>Find existing</b> and fix</p><p class="pick"><strong>AWS Config</strong> + remediation</p><p class="why">Config to "prevent" is the classic swap.</p></div>
+        <div class="rule f"><p class="cue">Private access to Bedrock from a VPC</p><p class="pick"><strong>Interface endpoint</strong> (PrivateLink) + <code>aws:SourceVpce</code> + an IAM principal</p><p class="why">Gateway endpoints exist only for S3 and DynamoDB.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Audit and governance</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">Who called which API</p><p class="pick"><strong>CloudTrail</strong></p><p class="why"><code>InvokeModel</code> and <code>Converse</code> are management events; <code>InvokeAgent</code> and Knowledge Base retrieval are data events.<span class="chk">check docs</span></p></div>
+        <div class="rule f"><p class="cue">Alert within minutes when someone unexpected reads the RAG bucket</p><p class="pick"><strong>CloudTrail data events</strong> → CloudWatch Logs metric filter → alarm → SNS</p><p class="why">Server access logs are best-effort and late. Flow Logs have no principal.</p></div>
+        <div class="rule f"><p class="cue">Keep the prompts and responses for audit</p><p class="pick"><strong>Model invocation logging</strong> → CloudWatch Logs or S3</p><p class="why">Off by default. Send large payloads (images) to S3.</p></div>
+        <div class="rule f"><p class="cue">Where the data came from · which model version produced it</p><p class="pick"><strong>Glue Data Catalog</strong> · <strong>SageMaker ML Lineage Tracking</strong>, Model Registry</p><p class="why">Tag outputs with source metadata so answers can be traced.</p></div>
+        <div class="rule f"><p class="cue">Document a model's intended use and limits</p><p class="pick"><strong>Model cards</strong> (SageMaker, can be generated in code)</p><p class="why">Documentation, not enforcement. Pair with Guardrails and logging.</p></div>
+        <div class="rule f"><p class="cue">Bias checks</p><p class="pick"><strong>Counterfactual prompt pairs</strong> + an LLM judge; <strong>Clarify</strong> for bias metrics</p><p class="why">Change one attribute, compare the answers.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="d4" data-sec>
+    <div class="sec-head">
+      <h2>Operational efficiency and optimization</h2>
+      <span class="tag">DOMAIN 4 · 12%</span>
+      <p class="sub">Cost, throughput and monitoring. Small by weight, and easy to underestimate.</p>
+    </div>
+
+    <div class="group">
+      <h3>Cost</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">Identical requests repeat</p><p class="pick"><strong>CloudFront</strong> or the <strong>API Gateway REST cache</strong></p><p class="why">The request never reaches Lambda or the model.</p></div>
+        <div class="rule f"><p class="cue">Same meaning, different wording</p><p class="pick"><strong>Semantic cache</strong> with embeddings (ElastiCache for Valkey vector search, OpenSearch k-NN)</p><p class="why">A knowledge base is not a cache. Text pairs without embeddings can't match by meaning.</p></div>
+        <div class="rule f"><p class="cue">Same long prefix (system prompt, document), different questions</p><p class="pick"><strong>Prompt caching</strong><span class="chk">check docs</span></p><p class="why">The model still runs, but cheaper and faster. A semantic cache would return the wrong answer here.</p></div>
+        <div class="rule f"><p class="cue">The data changes during the day, or every answer is unique</p><p class="pick"><strong>Don't cache</strong></p><p class="why">Stale answers are worse than slow ones.</p></div>
+        <div class="rule f"><p class="cue">Many easy prompts, a few hard ones</p><p class="pick"><strong>Intelligent Prompt Routing</strong> (one family) or a <strong>cascade</strong></p><p class="why">The smallest model that passes your evaluation set is the cheapest correct one.</p></div>
+        <div class="rule f"><p class="cue">Cost per application or tenant</p><p class="pick"><strong>Application inference profiles</strong> with cost allocation tags<span class="chk">check docs</span></p><p class="why">Tags on the profile carry into billing.</p></div>
+        <div class="rule f"><p class="cue">Tokens per tenant on a dashboard, with alarms</p><p class="pick"><strong>Custom CloudWatch metrics</strong> with a TenantId dimension (EMF)</p><p class="why">Built-in Bedrock metrics are per model; they have no tenant dimension.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Throughput and latency</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue"><code>ThrottlingException</code> (429)</p><p class="pick"><strong>Backoff + jitter</strong> → cross-Region inference → Provisioned Throughput</p><p class="why">Quotas are per model, per Region. Go up the ladder only as far as the stem needs.</p></div>
+        <div class="rule f"><p class="cue">Which errors to retry</p><p class="pick"><strong>429 and 5xx</strong>, with exponential backoff</p><p class="why">Never retry 400, 401 or 403. The request itself is wrong.</p></div>
+        <div class="rule f"><p class="cue">Imported model throws <code>ModelNotReadyException</code> after quiet periods</p><p class="pick"><strong>Retry with backoff</strong>; keep it warm if latency matters<span class="chk">check docs</span></p><p class="why">The model scaled down while idle. The SDK retries by default.</p></div>
+        <div class="rule f"><p class="cue">The first words appear too late</p><p class="pick"><strong>Streaming</strong></p><p class="why">Lambda and REST APIs can both stream now; caching and mapping templates don't apply while streaming.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Monitoring: what is the evidence?</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">A <b>number</b> (latency, tokens, errors)</p><p class="pick"><strong>CloudWatch metrics</strong></p><p class="why">CloudTrail records calls, not numbers.</p></div>
+        <div class="rule f"><p class="cue">An <b>API call</b>: who did what</p><p class="pick"><strong>CloudTrail</strong> (unusual activity → Insights)</p><p class="why">CloudWatch can't say who.</p></div>
+        <div class="rule f"><p class="cue">The <b>words</b>: which prompts went wrong</p><p class="pick"><strong>Invocation logging</strong> + Logs Insights</p><p class="why">Metrics have no text.</p></div>
+        <div class="rule f"><p class="cue"><b>Where</b> the time goes across your services</p><p class="pick"><strong>X-Ray</strong></p><p class="why">The flip: slow inside the model call itself → Bedrock's CloudWatch metrics.</p></div>
+        <div class="rule f"><p class="cue"><b>Why</b> the agent chose a step or a tool</p><p class="pick">The <strong>agent trace</strong></p><p class="why">Logs show what happened; the trace shows the reasoning.</p></div>
+        <div class="rule f"><p class="cue">Which guardrail policy intervened</p><p class="pick"><code>InvocationsIntervened</code> by <strong><code>GuardrailPolicyType</code></strong></p><p class="why"><code>GuardrailContentSource</code> tells input from output, not which policy.</p></div>
+        <div class="rule f"><p class="cue">A spike in spend</p><p class="pick"><strong>Cost Anomaly Detection</strong></p><p class="why">AWS Budgets is out of scope for this exam.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="d5" data-sec>
+    <div class="sec-head">
+      <h2>Testing, validation and troubleshooting</h2>
+      <span class="tag">DOMAIN 5 · 11%</span>
+      <p class="sub">Evaluation methods, safe rollouts, and "what is the cause?" questions.</p>
+    </div>
+
+    <div class="group">
+      <h3>Evaluate</h3>
+      <div class="rules">
+        <div class="rule head"><span>The question says</span><span>Pick</span><span>Why it wins, or the trap</span></div>
+        <div class="rule f"><p class="cue">A standard task with reference answers</p><p class="pick"><strong>Automatic metrics:</strong> ROUGE (summaries), BLEU (translation), BERTScore (meaning)</p><p class="why">Cheapest, but blind to tone and helpfulness.</p></div>
+        <div class="rule f"><p class="cue">Subjective quality, at scale, no people available</p><p class="pick"><strong>LLM-as-a-judge</strong></p><p class="why">The judge must be a different model from the one being evaluated.</p></div>
+        <div class="rule f"><p class="cue">Your own experts must rate the answers</p><p class="pick">A <strong>human-based evaluation job</strong></p><p class="why">In the console, the output S3 bucket needs CORS.</p></div>
+        <div class="rule f"><p class="cue">RAG quality: retrieval and generated answers</p><p class="pick">Bedrock <strong>Knowledge Base evaluation</strong></p><p class="why">Evaluates retrieval alone, or retrieval and generation together.</p></div>
+        <div class="rule f"><p class="cue">Evaluate agents and their tool use</p><p class="pick"><strong>AgentCore Evaluations</strong><span class="chk">check docs</span></p><p class="why">A separate product from Bedrock model evaluations.</p></div>
+        <div class="rule f"><p class="cue">Output must follow a format</p><p class="pick"><strong>JSON schema validation</strong> in code</p><p class="why">Deterministic and free. A judge model is overkill for format.</p></div>
+        <div class="rule f"><p class="cue">Answers drift from golden answers over time</p><p class="pick">A <strong>Lambda test runner</strong> on an EventBridge schedule</p><p class="why">Synthetics canaries check availability, not semantic quality.</p></div>
+        <div class="rule f"><p class="cue">Is it up, or degrading right now?</p><p class="pick"><strong>CloudWatch Synthetics</strong> canary</p><p class="why">Scripted calls on a schedule, with alarms.</p></div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>Troubleshoot: symptom → cause → fix</h3>
+      <div class="rules">
+        <div class="rule head"><span>Symptom</span><span>Cause and fix</span><span>The trap</span></div>
+        <div class="rule f"><p class="cue">Answers cut off, no error</p><p class="pick"><code>stopReason = max_tokens</code> → <strong>raise the output limit</strong></p><p class="why">Retrying or raising temperature changes nothing.</p></div>
+        <div class="rule f"><p class="cue">Answers miss facts from the product knowledge base</p><p class="pick">The model never saw them → <strong>add RAG</strong></p><p class="why">Don't assume a GenAI app already has retrieval.</p></div>
+        <div class="rule f"><p class="cue">The right document exists, the wrong chunks come back</p><p class="pick">Retrieval → <strong>chunking, hybrid search, reranking</strong></p><p class="why">Swapping the generating model doesn't fix retrieval.</p></div>
+        <div class="rule f"><p class="cue">Inconsistent answers from messy source documents</p><p class="pick">The input → <strong>Textract, Comprehend</strong>, structured metadata in the prompt</p><p class="why">Guardrails filter output; they don't repair input.</p></div>
+        <div class="rule f"><p class="cue"><code>AccessDeniedException</code> on a cross-Region profile</p><p class="pick">An <strong>SCP blocks a destination Region</strong>, or IAM lacks the model</p><p class="why">Retries can't fix a permission.</p></div>
+        <div class="rule f"><p class="cue"><code>ValidationException</code></p><p class="pick">The request body or context length is wrong for that model → <strong>fix the request</strong></p><p class="why">Not retryable.</p></div>
+        <div class="rule f"><p class="cue">The agent picks the wrong tool</p><p class="pick">Read the <strong>agent trace</strong>, sharpen tool descriptions</p><p class="why">A bigger model is the expensive guess.</p></div>
+        <div class="rule f"><p class="cue">A guardrail blocks good answers</p><p class="pick">Filters too strict → <strong>lower strength</strong>, refine denied-topic definitions</p><p class="why">Removing the guardrail breaks the requirement that put it there.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ladders" data-sec>
+    <div class="sec-head">
+      <h2>Ladders for MOST and LEAST questions</h2>
+      <span class="tag">ALL DOMAINS</span>
+      <p class="sub">"MOST cost-effective" and "LEAST operational overhead" can't be answered with a fact, only with an order. Each ladder ranks the options on one axis. The flip, the condition that reverses the order, is usually what the question tests.</p>
+    </div>
+    <div class="ladders">
+      <div class="ladder f"><h3>Customizing model behavior</h3><p class="axis">AXIS: COST AND EFFORT, LOWEST FIRST</p><ol><li>Prompt engineering</li><li>RAG</li><li>Fine-tuning</li><li>Continued pre-training</li></ol><p class="flip"><b>Flips when</b> the data decides: facts change daily → RAG even if fine-tuning is affordable; only unlabeled text → continued pre-training.</p></div>
+      <div class="ladder f"><h3>Bedrock inference pricing</h3><p class="axis">AXIS: COST PER TOKEN, CHEAPEST FIRST</p><ol><li>Batch</li><li>On-demand</li><li>Provisioned Throughput</li></ol><p class="flip"><b>Flips when</b> volume is high, steady and predictable: Provisioned Throughput becomes the cheapest per token.</p></div>
+      <div class="ladder f"><h3>Model resilience across Regions</h3><p class="axis">AXIS: OPERATIONAL OVERHEAD, LOWEST FIRST</p><ol><li>Cross-Region inference profile</li><li>Circuit breaker + fallback model</li><li>Own multi-Region stack + Route 53</li></ol><p class="flip"><b>Flips when</b> the whole application, not just model capacity, must survive a Regional outage.</p></div>
+      <div class="ladder f"><h3>Hosting a custom or open model</h3><p class="axis">AXIS: OPERATIONAL OVERHEAD, LOWEST FIRST</p><ol><li>Bedrock base model</li><li>Custom Model Import</li><li>SageMaker JumpStart</li><li>Own SageMaker endpoint</li></ol><p class="flip"><b>Flips when</b> you need control the managed paths don't give: an instance type, an unsupported architecture, custom containers.</p></div>
+      <div class="ladder f"><h3>Caching</h3><p class="axis">AXIS: HOW EARLY THE HIT ENDS THE REQUEST</p><ol class="seq"><li>CloudFront / REST cache</li><li>Semantic cache</li><li>Prompt caching</li></ol><p class="flip"><b>Flips when</b> the match type decides: identical → edge or REST cache; same meaning → semantic; same prefix → prompt caching; changing data → none.</p></div>
+      <div class="ladder f"><h3>Handling PII around a model</h3><p class="axis">AXIS: USEFULNESS KEPT, LEAST FIRST</p><ol><li>Delete</li><li>Redact</li><li>Mask</li><li>Tokenize</li></ol><p class="flip"><b>Flips when</b> nobody ever needs the value back: redact, the simplest. Either way, do it before the model and before data crosses a boundary.</p></div>
+      <div class="ladder f"><h3>Evaluating output quality</h3><p class="axis">AXIS: COST AND TIME, CHEAPEST FIRST</p><ol><li>Automatic metrics</li><li>LLM-as-a-judge</li><li>Human evaluation</li></ol><p class="flip"><b>Flips when</b> criteria are subjective: fidelity runs the other way. Volume or deadline rules out people → the judge.</p></div>
+      <div class="ladder f"><h3>Rolling out a new model</h3><p class="axis">AXIS: USERS EXPOSED, FEWEST FIRST</p><ol><li>Shadow</li><li>Canary</li><li>Linear</li><li>All at once</li></ol><p class="flip"><b>Flips when</b> the stem needs real user feedback: shadow can't give it, so canary with automatic rollback.</p></div>
+      <div class="ladder f"><h3>Detecting anomalies</h3><p class="axis">AXIS: HOW MUCH IS AUTOMATED, LEAST FIRST</p><ol><li>Static alarm</li><li>Anomaly detection alarm</li><li>CloudTrail Insights</li></ol><p class="flip"><b>Flips when</b> the anomaly is a metric's value (tokens, latency): anomaly detection, because Insights sees API call rates only. Spend → Cost Anomaly Detection.</p></div>
+      <div class="ladder f"><h3>Handling 429 throttling</h3><p class="axis">AXIS: COST, CHEAPEST FIRST</p><ol><li>Backoff + jitter</li><li>+ Cross-Region inference</li><li>+ Provisioned Throughput</li></ol><p class="flip"><b>Flips when</b> peaks are sustained and predictable, or capacity must be guaranteed: Provisioned Throughput.</p></div>
+      <div class="ladder f"><h3>SageMaker inference options</h3><p class="axis">AXIS: LATENCY, LOWEST FIRST</p><ol><li>Real-time</li><li>Serverless</li><li>Asynchronous</li><li>Batch Transform</li></ol><p class="flip"><b>Flips when</b> idle cost matters: roughly reversed. Large payloads or minutes per request → asynchronous. Serverless has no GPUs.</p></div>
+      <div class="ladder f"><h3>Evaluation workflow</h3><p class="axis">AXIS: SEQUENCE, EACH STEP NEEDS THE ONE BEFORE</p><ol class="seq"><li>Define metrics</li><li>Build the test set</li><li>A/B new vs current</li><li>Quality gates</li><li>Report</li></ol><p class="flip"><b>Never flips.</b> Metrics come first and the report comes last.</p></div>
+    </div>
+  </section>
+
+  <section id="diagrams" data-sec>
+    <div class="sec-head">
+      <h2>Diagrams for one visual pass</h2>
+      <span class="tag">TEN PICTURES, ORDERED BY EXAM WEIGHT</span>
+      <p class="sub">Each diagram puts one recurring decision on a page. On the last day, two minutes per diagram is enough. ✔ = checked against AWS documentation in December 2026, ⚠ = changes over time, so check the current docs.</p>
+    </div>
+    <div class="diagrams">
+      <figure class="diagram f" id="fig-bedrock-where-settings-live">
+        <figcaption><span class="dom">ALL DOMAINS</span><h3>Amazon Bedrock: where each setting lives</h3><p>What you set up once (guardrails, knowledge bases, agents, prompts) versus what goes in each request, which field belongs in which API call, and the kinds of model ID. Many questions come down to “where do you set this?”</p></figcaption>
+        <a class="frame" href="img/bedrock-where-settings-live.svg" aria-label="Open the Amazon Bedrock: where each setting lives diagram at full size"><img src="img/bedrock-where-settings-live.svg" alt="Diagram: Amazon Bedrock: where each setting lives" width="1040" height="1130" loading="lazy"></a>
+        <a class="open" href="img/bedrock-where-settings-live.svg">Open full size</a>
+      </figure>
+      <figure class="diagram f" id="fig-rag-where-it-breaks">
+        <figcaption><span class="dom">DOMAIN 1</span><h3>RAG: where it breaks</h3><p>Each stage of a retrieval pipeline, the symptom you see when that stage fails, and the fix that belongs to it.</p></figcaption>
+        <a class="frame" href="img/rag-where-it-breaks.svg" aria-label="Open the RAG: where it breaks diagram at full size"><img src="img/rag-where-it-breaks.svg" alt="Diagram: RAG: where it breaks" width="1040" height="680" loading="lazy"></a>
+        <a class="open" href="img/rag-where-it-breaks.svg">Open full size</a>
+      </figure>
+      <figure class="diagram f" id="fig-vector-stores-when">
+        <figcaption><span class="dom">DOMAIN 1</span><h3>Which vector store, when</h3><p>Knowledge Bases as the low-overhead default, OpenSearch at large scale, pgvector next to relational data, graphs for relationships, and where a semantic cache fits.</p></figcaption>
+        <a class="frame" href="img/vector-stores-when.svg" aria-label="Open the Which vector store, when diagram at full size"><img src="img/vector-stores-when.svg" alt="Diagram: Which vector store, when" width="1040" height="900" loading="lazy"></a>
+        <a class="open" href="img/vector-stores-when.svg">Open full size</a>
+      </figure>
+      <figure class="diagram f" id="fig-path-to-the-model">
+        <figcaption><span class="dom">DOMAIN 2</span><h3>The path to the model</h3><p>How a request travels (sync, async queue, fan-out, batch), which model answers it (routing, Converse), and where the model runs (on-demand, Provisioned Throughput, cross-Region inference, Custom Model Import).</p></figcaption>
+        <a class="frame" href="img/path-to-the-model.svg" aria-label="Open the The path to the model diagram at full size"><img src="img/path-to-the-model.svg" alt="Diagram: The path to the model" width="1040" height="760" loading="lazy"></a>
+        <a class="open" href="img/path-to-the-model.svg">Open full size</a>
+      </figure>
+      <figure class="diagram f" id="fig-eventbridge-where-it-fits">
+        <figcaption><span class="dom">DOMAINS 1–4</span><h3>EventBridge: where it fits, and where it’s the trap</h3><p>Sources, bus and rules, targets. The patterns where EventBridge is the right answer, and the cases where it sounds right but another service does the job.</p></figcaption>
+        <a class="frame" href="img/eventbridge-where-it-fits.svg" aria-label="Open the EventBridge: where it fits, and where it’s the trap diagram at full size"><img src="img/eventbridge-where-it-fits.svg" alt="Diagram: EventBridge: where it fits, and where it’s the trap" width="1040" height="1090" loading="lazy"></a>
+        <a class="open" href="img/eventbridge-where-it-fits.svg">Open full size</a>
+      </figure>
+      <figure class="diagram f" id="fig-identity-who-signs-in">
+        <figcaption><span class="dom">DOMAINS 2–3</span><h3>Who signs in, what comes out, who checks it</h3><p>Five lanes: your app’s users, a device calling AWS directly, employees, users of an agent, and your own code. Plus the answers that are never right.</p></figcaption>
+        <a class="frame" href="img/identity-who-signs-in.svg" aria-label="Open the Who signs in, what comes out, who checks it diagram at full size"><img src="img/identity-who-signs-in.svg" alt="Diagram: Who signs in, what comes out, who checks it" width="1040" height="700" loading="lazy"></a>
+        <a class="open" href="img/identity-who-signs-in.svg">Open full size</a>
+      </figure>
+      <figure class="diagram f" id="fig-controls-prevent-filter-detect">
+        <figcaption><span class="dom">DOMAIN 3</span><h3>Controls: prevent, filter, detect</h3><p>The layer each control sits in, from SCPs and IAM through endpoints, WAF and Guardrails to data protection and detection.</p></figcaption>
+        <a class="frame" href="img/controls-prevent-filter-detect.svg" aria-label="Open the Controls: prevent, filter, detect diagram at full size"><img src="img/controls-prevent-filter-detect.svg" alt="Diagram: Controls: prevent, filter, detect" width="1040" height="790" loading="lazy"></a>
+        <a class="open" href="img/controls-prevent-filter-detect.svg">Open full size</a>
+      </figure>
+      <figure class="diagram f" id="fig-vpc-traffic-paths">
+        <figcaption><span class="dom">DOMAIN 3</span><h3>VPC traffic paths</h3><p>Why a NAT gateway is the internet path, and how gateway and interface endpoints keep traffic on the AWS network.</p></figcaption>
+        <a class="frame" href="img/vpc-traffic-paths.svg" aria-label="Open the VPC traffic paths diagram at full size"><img src="img/vpc-traffic-paths.svg" alt="Diagram: VPC traffic paths" width="1040" height="640" loading="lazy"></a>
+        <a class="open" href="img/vpc-traffic-paths.svg">Open full size</a>
+      </figure>
+      <figure class="diagram f" id="fig-caching-which-cache">
+        <figcaption><span class="dom">DOMAIN 4</span><h3>Caching: which cache</h3><p>Where each cache sits on the request path (CloudFront, API Gateway, semantic cache, prompt caching), what kind of repeat it catches, and when not to cache.</p></figcaption>
+        <a class="frame" href="img/caching-which-cache.svg" aria-label="Open the Caching: which cache diagram at full size"><img src="img/caching-which-cache.svg" alt="Diagram: Caching: which cache" width="1040" height="930" loading="lazy"></a>
+        <a class="open" href="img/caching-which-cache.svg">Open full size</a>
+      </figure>
+      <figure class="diagram f" id="fig-monitoring-which-tool">
+        <figcaption><span class="dom">DOMAINS 2–5</span><h3>Which monitoring tool answers which question</h3><p>One lane per tool. Start from the evidence the question asks for: an API call, a number, the words of a prompt, where the time went, or why an agent chose a step.</p></figcaption>
+        <a class="frame" href="img/monitoring-which-tool.svg" aria-label="Open the Which monitoring tool answers which question diagram at full size"><img src="img/monitoring-which-tool.svg" alt="Diagram: Which monitoring tool answers which question" width="1040" height="900" loading="lazy"></a>
+        <a class="open" href="img/monitoring-which-tool.svg">Open full size</a>
+      </figure>
+    </div>
+  </section>
+
+  <section id="numbers" data-sec>
+    <div class="sec-head">
+      <h2>Numbers that decide answers</h2>
+      <span class="tag">CHECKED AGAINST AWS DOCUMENTATION, DEC 2026</span>
+      <p class="sub">Limits change. Treat anything marked "check docs" as a snapshot, not a constant.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Service</th><th>Limit or fact</th></tr></thead>
+        <tbody>
+          <tr class="f"><td>Lambda</td><td class="n">15 min maximum run time · 6 MB synchronous payload · set the SQS visibility timeout to at least 6× the function timeout</td></tr>
+          <tr class="f"><td>API Gateway REST</td><td class="n">29 s integration timeout by default (can be raised for Regional and private APIs) · stage cache TTL 300 s default, 3,600 s max<span class="chk">check docs</span></td></tr>
+          <tr class="f"><td>API Gateway HTTP</td><td class="n">30 s maximum integration timeout · no WAF, cache, usage plans, request validation or body mapping templates</td></tr>
+          <tr class="f"><td>API Gateway WebSocket</td><td class="n">10 min idle timeout · 2 h maximum connection</td></tr>
+          <tr class="f"><td>Step Functions</td><td class="n">Standard: up to 1 year · Express: up to 5 min, no <code>.sync</code> or <code>.waitForTaskToken</code></td></tr>
+          <tr class="f"><td>Bedrock quotas</td><td class="n">Tokens and requests per minute are per model, per Region · Provisioned Throughput doesn't work with inference profiles</td></tr>
+          <tr class="f"><td>Bedrock batch</td><td class="n">About 50% cheaper than on-demand · minimum records per job depend on the model<span class="chk">check docs</span></td></tr>
+          <tr class="f"><td>Prompt caching</td><td class="n">Cache TTL resets on each hit; 5 min on many models, longer options on some · minimum 512–4,096 tokens per checkpoint, by model<span class="chk">check docs</span></td></tr>
+          <tr class="f"><td>Invocation logging</td><td class="n">Off by default · logs request and response bodies and the caller's ARN</td></tr>
+          <tr class="f"><td>CloudTrail</td><td class="n">Event history keeps 90 days of management events · data events and Insights are off by default</td></tr>
+          <tr class="f"><td>CloudWatch Logs</td><td class="n">Subscription filter: real time · Firehose: near real time · export task to S3: can take up to 12 h</td></tr>
+          <tr class="f"><td>AgentCore Runtime</td><td class="n">Port 8080, <code>/invocations</code> and <code>/ping</code></td></tr>
+          <tr class="f"><td>DynamoDB TTL</td><td class="n">Expired items are deleted asynchronously, typically within a few days, not at the exact expiry time</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="distractors" data-sec>
+    <div class="sec-head">
+      <h2>Out of scope, so never the answer</h2>
+      <span class="tag">FROM THE EXAM GUIDE'S OUT-OF-SCOPE LIST</span>
+      <p class="sub">These can appear as distractors. A selection of the ones that sound plausible in a GenAI scenario; the guide's full list is longer and may change.</p>
+    </div>
+    <div class="chips f">
+      <span>AWS Batch</span><span>AWS Budgets</span><span>Savings Plans</span><span>Cost and Usage Report</span><span>AWS Trusted Advisor</span><span>Amazon Redshift</span><span>Amazon Timestream</span><span>Amazon DevOps Guru</span><span>Amazon CodeGuru</span><span>Amazon Forecast</span><span>Lookout for Metrics</span><span>Kinesis Video Streams</span><span>Elemental MediaConvert</span><span>Elastic Beanstalk</span><span>Direct Connect</span><span>Transit Gateway</span><span>AWS VPN</span><span>Amazon MQ</span><span>Amazon DataZone</span>
+    </div>
+    <p class="note">In scope and easy to confuse with the above: Cost Explorer and Cost Anomaly Detection (cost), Amazon Kinesis (streaming data), Amazon Q Developer and Amazon Q Business.</p>
+  </section>
+
+  <p class="empty" id="empty" hidden>No rule matches that filter. Try a service name (Macie, Cognito), a problem (429, PII, hallucination) or a word from a question stem (prevent, unusual, cheapest).</p>
+
+  <section id="about" data-sec>
+    <div class="sec-head">
+      <h2>How these notes were made</h2>
+    </div>
+    <figure class="diagram" style="margin-bottom:1.6rem">
+      <figcaption><span class="dom">THE STUDY LOOP</span><p>Two agents and a notes app, in one loop that ran after every course section and every test: watch or test, organize, check the facts, practice and track, update everything, recommend, decide.</p></figcaption>
+      <a class="frame" href="img/study-loop-infographic.gif" aria-label="Open the animated study loop" style="max-width:660px"><picture><source srcset="img/study-loop-infographic.svg" media="(prefers-reduced-motion: reduce)"><img src="img/study-loop-infographic.gif" alt="Animated infographic of the study loop: course videos, Skill Builder and the exam guide feed Agent 1, the notes keeper; claims go to Agent 2, the fact checker, and verdicts come back; the notes app tracks quizzes, progress and readiness; weak concepts, cheat sheets, a recommendation and my decision start the next loop" width="1025" height="1363" style="min-width:0"></picture></a>
+      <a class="open" href="img/study-loop.gif">Step-by-step version</a>
+    </figure>
+    <div class="about">
+      <div>
+        <h3>Sources</h3>
+        <ul>
+          <li>The official AIP-C01 exam guide, for scope and weights.</li>
+          <li>A video course and AWS Skill Builder study material.</li>
+          <li>Close to 300 practice questions, with every miss grouped by the rule behind it.</li>
+          <li>Claims checked against current AWS documentation in December 2026, each with a quoted source.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What they are not</h3>
+        <ul>
+          <li>No exam questions. The exam is under NDA, and nothing here comes from it.</li>
+          <li>Not official, and not affiliated with or endorsed by AWS.</li>
+          <li>Not permanent. AWS ships changes every month, so check anything marked <span class="chk">check docs</span> against current documentation.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">AIP-C01 Field Notes · December 2026 · Free to share with attribution.</div>
+</footer>
+
+<script>
+(function () {
+  var input = document.getElementById('filter');
+  var count = document.getElementById('count');
+  var empty = document.getElementById('empty');
+  var items = Array.prototype.slice.call(document.querySelectorAll('.f'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.group, .intro-grid, .ladders, .tablewrap'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-sec]'));
+  var texts = items.map(function (el) { return el.textContent.toLowerCase().replace(/\s+/g, ' '); });
+
+  function apply() {
+    var q = input.value.trim().toLowerCase();
+    var terms = q ? q.split(/\s+/) : [];
+    var shown = 0;
+    items.forEach(function (el, i) {
+      var hit = terms.every(function (t) { return texts[i].indexOf(t) !== -1; });
+      el.hidden = !hit;
+      if (hit && el.classList.contains('rule')) shown++;
+      if (hit && (el.classList.contains('ladder') || el.tagName === 'TR')) shown++;
+    });
+    groups.forEach(function (g) {
+      var any = g.querySelector('.f:not([hidden])');
+      g.hidden = !!q && !any;
+    });
+    var anyVisible = false;
+    sections.forEach(function (s) {
+      if (s.id === 'about') { s.hidden = !!q; return; }
+      var any = s.querySelector('.f:not([hidden])');
+      s.hidden = !!q && !any;
+      if (!s.hidden) anyVisible = true;
+    });
+    count.textContent = q ? shown + (shown === 1 ? ' match' : ' matches') : '';
+    empty.hidden = !q || anyVisible;
+  }
+  input.addEventListener('input', apply);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+    if (e.key === 'Escape' && document.activeElement === input) { input.value = ''; apply(); }
+  });
+})();
+</script>
+</body>
+</html>
