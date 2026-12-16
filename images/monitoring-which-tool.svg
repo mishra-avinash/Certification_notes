@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 900" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <title>Monitoring, explained: what is the evidence, and which tool records it (CloudTrail, CloudWatch metrics, model invocation logging, X-Ray, agent trace, Synthetics, guardrail metrics, Amazon Q Developer)</title>
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+  </defs>
+  <rect width="1040" height="900" fill="#ffffff"/>
+
+  <!-- title -->
+  <text x="520" y="26" text-anchor="middle" font-size="17" font-weight="bold" fill="#222">Monitoring, explained: what is the evidence → which tool</text>
+
+  <!-- one request -->
+  <g font-size="12.5">
+    <rect x="40" y="44" width="150" height="38" rx="6" fill="#f5f5f5" stroke="#777"/>
+    <text x="115" y="68" text-anchor="middle">Users / client app</text>
+    <rect x="235" y="44" width="150" height="38" rx="6" fill="#f5f5f5" stroke="#777"/>
+    <text x="310" y="68" text-anchor="middle">API Gateway</text>
+    <rect x="430" y="44" width="150" height="38" rx="6" fill="#f5f5f5" stroke="#777"/>
+    <text x="505" y="68" text-anchor="middle">Lambda / agent</text>
+    <rect x="625" y="44" width="150" height="38" rx="6" fill="#f5f5f5" stroke="#777"/>
+    <text x="700" y="68" text-anchor="middle">Bedrock model</text>
+    <rect x="820" y="44" width="180" height="38" rx="6" fill="#f5f5f5" stroke="#777"/>
+    <text x="910" y="68" text-anchor="middle">Knowledge base · tools</text>
+    <line x1="190" y1="63" x2="233" y2="63" stroke="#555" marker-end="url(#m)"/>
+    <line x1="385" y1="63" x2="428" y2="63" stroke="#555" marker-end="url(#m)"/>
+    <line x1="580" y1="63" x2="623" y2="63" stroke="#555" marker-end="url(#m)"/>
+    <line x1="775" y1="63" x2="818" y2="63" stroke="#555" marker-end="url(#m)"/>
+  </g>
+  <text x="520" y="104" text-anchor="middle" font-size="12.5" font-style="italic" fill="#444">One request. Each tool below records a different slice of it, so first ask which slice the stem is about.</text>
+
+  <!-- column headers -->
+  <g font-weight="bold" fill="#333" font-size="13">
+    <text x="124" y="136" text-anchor="middle">The question in the stem</text>
+    <text x="339" y="136" text-anchor="middle">Tool</text>
+    <text x="644" y="136" text-anchor="middle">What it records · the variants</text>
+    <text x="940" y="136" text-anchor="middle">Common traps</text>
+  </g>
+  <line x1="14" y1="146" x2="1026" y2="146" stroke="#bbb"/>
+
+  <!-- Lane 1: CloudTrail -->
+  <rect x="14" y="154" width="1012" height="74" rx="8" fill="#fff3e0"/>
+  <rect x="22" y="161" width="204" height="60" rx="6" fill="#fff" stroke="#e65100"/>
+  <text x="124" y="186" text-anchor="middle" font-weight="bold">Who called which API, when?</text>
+  <text x="124" y="204" text-anchor="middle">Unusual API activity?</text>
+  <rect x="236" y="161" width="206" height="60" rx="6" fill="#fff" stroke="#e65100" stroke-width="2"/>
+  <text x="339" y="186" text-anchor="middle" font-weight="bold" font-size="14" fill="#bf360c">CloudTrail</text>
+  <text x="339" y="204" text-anchor="middle">+ CloudTrail Insights</text>
+  <text x="452" y="176">Management events (InvokeModel, Converse): logged by default.</text>
+  <text x="452" y="193">Data events (InvokeAgent, Retrieve, S3 GetObject): turn them on.</text>
+  <text x="452" y="210">Insights = unusual call / error rates. Over 90 days: trail → S3.</text>
+  <text x="858" y="178" font-size="11" fill="#b71c1c">✗ CW anomaly detection on</text>
+  <text x="858" y="193" font-size="11" fill="#b71c1c">  Invocations (leaked key)</text>
+  <text x="858" y="208" font-size="11" fill="#b71c1c">✗ CloudWatch Alarms</text>
+
+  <!-- Lane 2: CloudWatch metrics -->
+  <rect x="14" y="234" width="1012" height="74" rx="8" fill="#e3f2fd"/>
+  <rect x="22" y="241" width="204" height="60" rx="6" fill="#fff" stroke="#1565c0"/>
+  <text x="124" y="266" text-anchor="middle" font-weight="bold">A number over time?</text>
+  <text x="124" y="284" text-anchor="middle">latency · tokens · cost · a score</text>
+  <rect x="236" y="241" width="206" height="60" rx="6" fill="#fff" stroke="#1565c0" stroke-width="2"/>
+  <text x="339" y="266" text-anchor="middle" font-weight="bold" font-size="14" fill="#0d47a1">CloudWatch metrics</text>
+  <text x="339" y="284" text-anchor="middle">+ alarms</text>
+  <text x="452" y="256">Built-in Bedrock metrics per ModelId: latency, tokens, throttles,</text>
+  <text x="452" y="273">errors. Per tenant or a computed score → custom metric.</text>
+  <text x="452" y="290">Unusual for the hour → anomaly detection · A AND B → composite.</text>
+  <text x="858" y="258" font-size="11" fill="#b71c1c">✗ CloudTrail Insights for</text>
+  <text x="858" y="273" font-size="11" fill="#b71c1c">  a token burst · ✗ built-in</text>
+  <text x="858" y="288" font-size="11" fill="#b71c1c">  "by TenantId" · ✗ X-Ray</text>
+
+  <!-- Lane 3: invocation logging -->
+  <rect x="14" y="314" width="1012" height="74" rx="8" fill="#f3e5f5"/>
+  <rect x="22" y="321" width="204" height="60" rx="6" fill="#fff" stroke="#6a1b9a"/>
+  <text x="124" y="346" text-anchor="middle" font-weight="bold">What exactly was said?</text>
+  <text x="124" y="364" text-anchor="middle">prompt + response bodies</text>
+  <rect x="236" y="321" width="206" height="60" rx="6" fill="#fff" stroke="#6a1b9a" stroke-width="2"/>
+  <text x="339" y="346" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#4a148c">Model invocation logging</text>
+  <text x="339" y="364" text-anchor="middle">off by default</text>
+  <text x="452" y="336">→ CloudWatch Logs: query with Logs Insights ("which prompts?").</text>
+  <text x="452" y="353">→ S3: large bodies and images, queried with Athena.</text>
+  <text x="452" y="370">To a SIEM in real time: subscription filter (S3 export: up to 12 h).</text>
+  <text x="858" y="338" font-size="11" fill="#b71c1c">✗ CloudTrail data events</text>
+  <text x="858" y="353" font-size="11" fill="#b71c1c">  for the prompt text</text>
+  <text x="858" y="368" font-size="11" fill="#b71c1c">✗ EventBridge</text>
+
+  <!-- Lane 4: X-Ray -->
+  <rect x="14" y="394" width="1012" height="74" rx="8" fill="#e8f5e9"/>
+  <rect x="22" y="401" width="204" height="60" rx="6" fill="#fff" stroke="#2e7d32"/>
+  <text x="124" y="426" text-anchor="middle" font-weight="bold">Where did the time go,</text>
+  <text x="124" y="444" text-anchor="middle">across which services?</text>
+  <rect x="236" y="401" width="206" height="60" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="2"/>
+  <text x="339" y="436" text-anchor="middle" font-weight="bold" font-size="14" fill="#1b5e20">AWS X-Ray</text>
+  <text x="452" y="416">Traces one request through every hop: the service map.</text>
+  <text x="452" y="433">Subsegments per stage (retrieval, model call); annotations are</text>
+  <text x="452" y="450">indexed, so traces can be filtered by tenant or model ID.</text>
+  <text x="858" y="418" font-size="11" fill="#b71c1c">✗ CloudTrail · ✗ default</text>
+  <text x="858" y="433" font-size="11" fill="#b71c1c">  CloudWatch metrics</text>
+  <text x="858" y="448" font-size="11" fill="#555">Inside the model call? → metrics</text>
+
+  <!-- Lane 5: agent trace -->
+  <rect x="14" y="474" width="1012" height="74" rx="8" fill="#e0f2f1"/>
+  <rect x="22" y="481" width="204" height="60" rx="6" fill="#fff" stroke="#00695c"/>
+  <text x="124" y="506" text-anchor="middle" font-weight="bold">Why did the agent pick that</text>
+  <text x="124" y="524" text-anchor="middle">tool? Which step failed?</text>
+  <rect x="236" y="481" width="206" height="60" rx="6" fill="#fff" stroke="#00695c" stroke-width="2"/>
+  <text x="339" y="506" text-anchor="middle" font-weight="bold" font-size="14" fill="#004d40">Bedrock agent trace</text>
+  <text x="339" y="524" text-anchor="middle">enableTrace on InvokeAgent</text>
+  <text x="452" y="496">PreProcessing → Orchestration (rationale, tool calls, observations)</text>
+  <text x="452" y="513">→ PostProcessing, plus the Failure and Guardrail traces.</text>
+  <text x="452" y="530">Agent fleets on Strands / LangGraph → CloudWatch GenAI observability.</text>
+  <text x="858" y="498" font-size="11" fill="#b71c1c">✗ Guardrail + RoutingClassifier</text>
+  <text x="858" y="513" font-size="11" fill="#b71c1c">  traces only, instead of Pre /</text>
+  <text x="858" y="528" font-size="11" fill="#b71c1c">  Orch. / Post</text>
+
+  <!-- Lane 6: Synthetics -->
+  <rect x="14" y="554" width="1012" height="74" rx="8" fill="#fffde7"/>
+  <rect x="22" y="561" width="204" height="60" rx="6" fill="#fff" stroke="#f9a825"/>
+  <text x="124" y="586" text-anchor="middle" font-weight="bold">Is it degrading right now,</text>
+  <text x="124" y="604" text-anchor="middle">before users notice?</text>
+  <rect x="236" y="561" width="206" height="60" rx="6" fill="#fff" stroke="#f9a825" stroke-width="2"/>
+  <text x="339" y="586" text-anchor="middle" font-weight="bold" font-size="14" fill="#8d6e00">CloudWatch Synthetics</text>
+  <text x="339" y="604" text-anchor="middle">canary</text>
+  <text x="452" y="576">Runs representative prompts on a schedule (e.g. every 5 minutes),</text>
+  <text x="452" y="593">checks latency and that each answer is complete, and alarms.</text>
+  <text x="452" y="610">Cut-off answers return 200, so error-rate alarms never see them.</text>
+  <text x="858" y="583" font-size="11" fill="#555">Proactive. "After users</text>
+  <text x="858" y="598" font-size="11" fill="#555">  complain" = too late</text>
+
+  <!-- Lane 7: guardrails -->
+  <rect x="14" y="634" width="1012" height="74" rx="8" fill="#ffebee"/>
+  <rect x="22" y="641" width="204" height="60" rx="6" fill="#fff" stroke="#c62828"/>
+  <text x="124" y="666" text-anchor="middle" font-weight="bold">Which guardrail policy</text>
+  <text x="124" y="684" text-anchor="middle">blocked the request?</text>
+  <rect x="236" y="641" width="206" height="60" rx="6" fill="#fff" stroke="#c62828" stroke-width="2"/>
+  <text x="339" y="666" text-anchor="middle" font-weight="bold" font-size="14" fill="#b71c1c">Guardrail trace</text>
+  <text x="339" y="684" text-anchor="middle">+ guardrail metrics</text>
+  <text x="452" y="656">"trace": "enabled" in guardrailConfig: what fired, and why.</text>
+  <text x="452" y="673">InvocationsIntervened by GuardrailPolicyType = which policy.</text>
+  <text x="452" y="690">GuardrailContentSource = only whether it was the input or the output.</text>
+  <text x="858" y="663" font-size="11" fill="#b71c1c">✗ GuardrailContentSource</text>
+  <text x="858" y="678" font-size="11" fill="#b71c1c">  to find the policy</text>
+
+  <!-- Lane 8: Q Developer -->
+  <rect x="14" y="714" width="1012" height="74" rx="8" fill="#eceff1"/>
+  <rect x="22" y="721" width="204" height="60" rx="6" fill="#fff" stroke="#455a64"/>
+  <text x="124" y="746" text-anchor="middle" font-weight="bold">What kind of GenAI error is</text>
+  <text x="124" y="764" text-anchor="middle">this, and how do I fix it?</text>
+  <rect x="236" y="721" width="206" height="60" rx="6" fill="#fff" stroke="#455a64" stroke-width="2"/>
+  <text x="339" y="756" text-anchor="middle" font-weight="bold" font-size="14" fill="#263238">Amazon Q Developer</text>
+  <text x="452" y="736">Recognizes GenAI failure patterns (context length, content-policy</text>
+  <text x="452" y="753">blocks) and suggests the remediation.</text>
+  <text x="452" y="770">"Most actionable" = X-Ray (where) + Q Developer (what + fix).</text>
+  <text x="858" y="743" font-size="11" fill="#b71c1c">✗ Logs Insights "custom</text>
+  <text x="858" y="758" font-size="11" fill="#b71c1c">  metric extractions"</text>
+
+  <!-- the test -->
+  <rect x="14" y="800" width="1012" height="88" rx="8" fill="#fafafa" stroke="#999"/>
+  <text x="520" y="824" text-anchor="middle" font-weight="bold" font-size="14" fill="#222">The test: what is the evidence?</text>
+  <text x="520" y="848" text-anchor="middle" font-size="13">an <tspan font-weight="bold" fill="#bf360c">API call</tspan> → CloudTrail   ·   a <tspan font-weight="bold" fill="#0d47a1">number</tspan> → CloudWatch metric   ·   <tspan font-weight="bold" fill="#4a148c">the words</tspan> → invocation logging   ·   <tspan font-weight="bold" fill="#1b5e20">where the time went</tspan> → X-Ray</text>
+  <text x="520" y="872" text-anchor="middle" font-size="13"><tspan font-weight="bold" fill="#004d40">why the agent chose</tspan> → agent trace   ·   <tspan font-weight="bold" fill="#8d6e00">degrading now</tspan> → Synthetics   ·   <tspan font-weight="bold" fill="#b71c1c">which guardrail</tspan> → PolicyType   ·   <tspan font-weight="bold">spend</tspan> → Cost Anomaly Detection</text>
+</svg>

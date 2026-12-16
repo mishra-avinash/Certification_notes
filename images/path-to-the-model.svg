@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 760" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <title>Which path to the model: how the request travels (sync, async, batch, fan-out), which model answers (routing), and where the model runs (hosting)</title>
+  <rect width="1040" height="760" fill="#ffffff"/>
+  <text x="520" y="26" text-anchor="middle" font-size="17" font-weight="bold" fill="#222">Which path to the model? Three decisions, in this order</text>
+  <text x="520" y="46" text-anchor="middle" font-size="12.5" font-style="italic" fill="#444">Read the stem per decision. ⚠ = may change, check AWS docs</text>
+
+  <!-- panel headers -->
+  <rect x="14" y="58" width="330" height="40" rx="8" fill="#1565c0"/>
+  <text x="179" y="84" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#fff">1. How does the request travel?</text>
+  <rect x="355" y="58" width="330" height="40" rx="8" fill="#6a1b9a"/>
+  <text x="520" y="84" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#fff">2. Which model answers?</text>
+  <rect x="696" y="58" width="330" height="40" rx="8" fill="#2e7d32"/>
+  <text x="861" y="84" text-anchor="middle" font-size="14.5" font-weight="bold" fill="#fff">3. Where does the model run?</text>
+
+  <!-- PANEL 1 -->
+  <g>
+    <rect x="14" y="106" width="330" height="96" rx="7" fill="#e3f2fd"/>
+    <text x="24" y="124" font-size="11.5" fill="#333">A user is waiting for the answer</text>
+    <text x="24" y="142" font-weight="bold">API Gateway (REST) → Lambda → Converse</text>
+    <text x="24" y="159">Text must appear as it's generated → ConverseStream</text>
+    <text x="24" y="175">+ WebSocket API or SSE</text>
+    <text x="24" y="192" font-size="11" fill="#b71c1c">✗ a Step Functions router in front</text>
+
+    <rect x="14" y="208" width="330" height="96" rx="7" fill="#e3f2fd"/>
+    <text x="24" y="226" font-size="11.5" fill="#333">Minutes of work, results viewed later, peaks</text>
+    <text x="24" y="244" font-weight="bold">S3 (pre-signed URL) → SQS → Lambda → DynamoDB</text>
+    <text x="24" y="261">Asynchronous; the queue absorbs the peak</text>
+    <text x="24" y="277" font-size="11" fill="#b71c1c">✗ WebSocket push · ✗ sync call through</text>
+    <text x="24" y="293" font-size="11" fill="#b71c1c">  API Gateway (29 s default timeout)</text>
+
+    <rect x="14" y="310" width="330" height="96" rx="7" fill="#e3f2fd"/>
+    <text x="24" y="328" font-size="11.5" fill="#333">One event must reach several independent processes</text>
+    <text x="24" y="346" font-weight="bold">SNS → one SQS queue per process</text>
+    <text x="24" y="363" font-weight="bold">or EventBridge rule → one SQS target each</text>
+    <text x="24" y="380">Each queue retries on its own, each has a DLQ</text>
+    <text x="24" y="396" font-size="11" fill="#b71c1c">✗ API Gateway → 3 Lambdas · both patterns work</text>
+
+    <rect x="14" y="412" width="330" height="96" rx="7" fill="#e3f2fd"/>
+    <text x="24" y="430" font-size="11.5" fill="#333">Bulk, offline, deadline in hours, cheapest</text>
+    <text x="24" y="448" font-weight="bold">Batch inference: JSONL in S3 →</text>
+    <text x="24" y="465" font-weight="bold">CreateModelInvocationJob → results in S3</text>
+    <text x="24" y="482">About 50% cheaper than on-demand</text>
+    <text x="24" y="498" font-size="11" fill="#b71c1c">✗ StartAsyncInvoke per item (for video, audio, embeddings)</text>
+
+    <rect x="14" y="514" width="330" height="96" rx="7" fill="#e3f2fd"/>
+    <text x="24" y="532" font-size="11.5" fill="#333">The same event may arrive twice (webhooks)</text>
+    <text x="24" y="550" font-weight="bold">Idempotency key (the event ID) +</text>
+    <text x="24" y="567" font-weight="bold">acknowledge fast, process asynchronously</text>
+    <text x="24" y="584">DynamoDB conditional write, or Powertools</text>
+    <text x="24" y="600" font-size="11" fill="#b71c1c">✗ only "ack fast" (duplicates still arrive)</text>
+  </g>
+
+  <!-- PANEL 2 -->
+  <g>
+    <rect x="355" y="106" width="330" height="96" rx="7" fill="#f3e5f5"/>
+    <text x="365" y="124" font-size="11.5" fill="#333">Easy vs hard questions, models of ONE family</text>
+    <text x="365" y="142" font-weight="bold">Bedrock Intelligent Prompt Routing</text>
+    <text x="365" y="159">Managed; routes on predicted response quality</text>
+    <text x="365" y="176" font-size="11.5" fill="#333">Different families (Llama ↔ Claude)</text>
+    <text x="365" y="193" font-weight="bold">→ small-model classifier or cascade in Lambda</text>
+
+    <rect x="355" y="208" width="330" height="96" rx="7" fill="#f3e5f5"/>
+    <text x="365" y="226" font-size="11.5" fill="#333">Route by topic to specialized fine-tuned models</text>
+    <text x="365" y="244" font-weight="bold">Amazon Comprehend custom classifier</text>
+    <text x="365" y="261" font-size="11.5" fill="#333">Route by language or length</text>
+    <text x="365" y="278" font-weight="bold">Step Functions Choice state</text>
+    <text x="365" y="294">(compute the fields first: Lambda, Comprehend)</text>
+
+    <rect x="355" y="310" width="330" height="96" rx="7" fill="#f3e5f5"/>
+    <text x="365" y="328" font-size="11.5" fill="#333">Switch Bedrock models without a deployment</text>
+    <text x="365" y="346" font-weight="bold">Converse API + AppConfig</text>
+    <text x="365" y="363">One request format; gradual rollout, alarm rollback</text>
+    <text x="365" y="380" font-size="11" fill="#b71c1c">✗ InvokeModel (bodies differ per provider)</text>
+    <text x="365" y="396" font-size="11" fill="#b71c1c">✗ Parameter Store (no rollout, no rollback)</text>
+
+    <rect x="355" y="412" width="330" height="96" rx="7" fill="#f3e5f5"/>
+    <text x="365" y="430" font-size="11.5" fill="#333">Providers incl. third-party APIs, no code change,</text>
+    <text x="365" y="446" font-size="11.5" fill="#333">one response format, cache repeats</text>
+    <text x="365" y="464" font-weight="bold">API Gateway REST, non-proxy + mapping</text>
+    <text x="365" y="481" font-weight="bold">templates + stage variables + REST cache</text>
+    <text x="365" y="498" font-size="11" fill="#b71c1c">✗ Lambda proxy (code) · ✗ HTTP API (no cache)</text>
+
+    <rect x="355" y="514" width="330" height="96" rx="7" fill="#f3e5f5"/>
+    <text x="365" y="532" font-size="11.5" fill="#333">Small model first; escalate when unsure</text>
+    <text x="365" y="550" font-weight="bold">Cascade on a confidence threshold</text>
+    <text x="365" y="567" font-size="11.5" fill="#333">Several models answer the same request</text>
+    <text x="365" y="584" font-weight="bold">Ensemble: vote · weighted average · ranked fusion</text>
+    <text x="365" y="600">(classification · numbers · retrieval)</text>
+  </g>
+
+  <!-- PANEL 3 -->
+  <g>
+    <rect x="696" y="106" width="330" height="96" rx="7" fill="#e8f5e9"/>
+    <text x="706" y="124" font-size="11.5" fill="#333">A Bedrock foundation model</text>
+    <text x="706" y="142" font-weight="bold">On-demand: idle periods + spikes</text>
+    <text x="706" y="159" font-weight="bold">Provisioned Throughput: sustained, guaranteed,</text>
+    <text x="706" y="175" font-weight="bold">  or a custom model ⚠</text>
+    <text x="706" y="192">Bursts / 429s → cross-Region inference (geographic)</text>
+
+    <rect x="696" y="208" width="330" height="96" rx="7" fill="#e8f5e9"/>
+    <text x="706" y="226" font-size="11.5" fill="#333">Fine-tuned elsewhere + the app already uses the</text>
+    <text x="706" y="242" font-size="11.5" fill="#333">Bedrock API + "serverless"</text>
+    <text x="706" y="260" font-weight="bold">Bedrock Custom Model Import</text>
+    <text x="706" y="277" font-size="11" fill="#b71c1c">✗ JumpStart (an endpoint to manage)</text>
+    <text x="706" y="293" font-size="11" fill="#b71c1c">✗ SageMaker Serverless Inference (no GPU)</text>
+
+    <rect x="696" y="310" width="330" height="96" rx="7" fill="#e8f5e9"/>
+    <text x="706" y="328" font-size="11.5" fill="#333">Many LoRA variants, each scaling on its own</text>
+    <text x="706" y="346" font-weight="bold">One base model on a SageMaker endpoint +</text>
+    <text x="706" y="363" font-weight="bold">one inference component per adapter</text>
+    <text x="706" y="380">Versions in Model Registry for rollback</text>
+    <text x="706" y="396" font-size="11" fill="#b71c1c">✗ one shared component (scales as one unit)</text>
+
+    <rect x="696" y="412" width="330" height="96" rx="7" fill="#e8f5e9"/>
+    <text x="706" y="430" font-size="11.5" fill="#333">Low GPU utilization on a SageMaker LLM endpoint</text>
+    <text x="706" y="448" font-weight="bold">Tune DJL serving properties:</text>
+    <text x="706" y="465">tensor-parallel degree = the GPUs the model needs</text>
+    <text x="706" y="482">(more replicas) + lower max sequence length</text>
+    <text x="706" y="498" font-size="11" fill="#b71c1c">✗ just adding more instances</text>
+
+    <rect x="696" y="514" width="330" height="96" rx="7" fill="#e8f5e9"/>
+    <text x="706" y="532" font-size="11.5" fill="#333">Agent code / a heavy tool</text>
+    <text x="706" y="550" font-weight="bold">AgentCore Runtime: agentcore CLI +</text>
+    <text x="706" y="567" font-weight="bold">SDK @app.entrypoint (port 8080)</text>
+    <text x="706" y="584">Long jobs with a multi-GB model → ECS on Fargate</text>
+    <text x="706" y="600" font-size="11" fill="#b71c1c">✗ SageMaker endpoint · ✗ EC2 · ✗ Lambda (15 min)</text>
+  </g>
+
+  <!-- bottom: the order -->
+  <rect x="14" y="624" width="1012" height="122" rx="8" fill="#fafafa" stroke="#999"/>
+  <text x="520" y="648" text-anchor="middle" font-weight="bold" font-size="14" fill="#222">How to use it in a question</text>
+  <text x="30" y="672" font-size="12.5"><tspan font-weight="bold" fill="#1565c0">1. Travel:</tspan> is someone waiting (sync) · is it "later" (queue) · several consumers (fan-out) · bulk overnight (batch)?</text>
+  <text x="30" y="694" font-size="12.5"><tspan font-weight="bold" fill="#6a1b9a">2. Routing:</tspan> same family → Intelligent Prompt Routing · different families → classifier / cascade · topic → Comprehend.</text>
+  <text x="30" y="716" font-size="12.5"><tspan font-weight="bold" fill="#2e7d32">3. Hosting:</tspan> Bedrock FM → on-demand / PT / CRI · fine-tuned elsewhere + Bedrock API → Custom Model Import.</text>
+  <text x="30" y="738" font-size="12.5" fill="#444">"Without code changes" → configuration (AppConfig, mapping templates, stage variables), never routing logic inside a Lambda.</text>
+</svg>

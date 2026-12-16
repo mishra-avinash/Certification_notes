@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 790" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <title>Controls, explained: prevent, filter, detect, at which layer (SCP, IAM and permission sets, VPC endpoints, API Gateway and WAF, Bedrock Guardrails, data services, Config and CloudTrail)</title>
+  <rect width="1040" height="790" fill="#ffffff"/>
+  <text x="520" y="26" text-anchor="middle" font-size="17" font-weight="bold" fill="#222">Controls, explained: prevent · filter · detect, and at which layer</text>
+  <text x="520" y="46" text-anchor="middle" font-size="12.5" font-style="italic" fill="#444">From the widest scope (the whole organization) down to the data, then after the fact. ⚠ = may change, check AWS docs</text>
+
+  <g font-weight="bold" fill="#333" font-size="13">
+    <text x="112" y="74" text-anchor="middle">Layer</text>
+    <text x="314" y="74" text-anchor="middle">Control</text>
+    <text x="634" y="74" text-anchor="middle">What it does · the variants</text>
+    <text x="940" y="74" text-anchor="middle">Common traps</text>
+  </g>
+  <line x1="14" y1="84" x2="1026" y2="84" stroke="#bbb"/>
+
+  <!-- 1 organization -->
+  <rect x="14" y="92" width="1012" height="80" rx="8" fill="#fbe9e7"/>
+  <rect x="22" y="100" width="180" height="64" rx="6" fill="#fff" stroke="#bf360c"/>
+  <text x="112" y="125" text-anchor="middle" font-weight="bold">PREVENT · organization</text>
+  <text x="112" y="143" text-anchor="middle" font-size="11.5">every account in an OU</text>
+  <rect x="212" y="100" width="204" height="64" rx="6" fill="#fff" stroke="#bf360c" stroke-width="2"/>
+  <text x="314" y="130" text-anchor="middle" font-weight="bold" font-size="14" fill="#bf360c">SCP</text>
+  <text x="314" y="148" text-anchor="middle" font-size="11.5">(Control Tower preventive)</text>
+  <text x="426" y="116">"Regardless of IAM", "make it impossible": deny other Regions,</text>
+  <text x="426" y="133">unapproved models, Bedrock calls not via the endpoint (aws:SourceVpce),</text>
+  <text x="426" y="150">calls without the approved guardrail (bedrock:GuardrailIdentifier).</text>
+  <text x="854" y="116" font-size="11" fill="#b71c1c">✗ Config to prevent</text>
+  <text x="854" y="131" font-size="11" fill="#b71c1c">✗ endpoint policy only</text>
+
+  <!-- 2 identity -->
+  <rect x="14" y="178" width="1012" height="80" rx="8" fill="#e8eaf6"/>
+  <rect x="22" y="186" width="180" height="64" rx="6" fill="#fff" stroke="#283593"/>
+  <text x="112" y="211" text-anchor="middle" font-weight="bold">PREVENT · identity</text>
+  <text x="112" y="229" text-anchor="middle" font-size="11.5">who may call what</text>
+  <rect x="212" y="186" width="204" height="64" rx="6" fill="#fff" stroke="#283593" stroke-width="2"/>
+  <text x="314" y="211" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#283593">IAM policies ·</text>
+  <text x="314" y="229" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#283593">Identity Center perm. sets</text>
+  <text x="426" y="202">Allow bedrock:InvokeModel* only on approved model ARNs; ABAC on tags;</text>
+  <text x="426" y="219">a permission boundary caps the roles that delegated admins create.</text>
+  <text x="426" y="236">Who signs in and which credentials → see the identity diagram.</text>
+  <text x="854" y="203" font-size="11" fill="#b71c1c">✗ Config rule instead of SCP +</text>
+  <text x="854" y="218" font-size="11" fill="#b71c1c">  permission set</text>
+
+  <!-- 3 network -->
+  <rect x="14" y="264" width="1012" height="80" rx="8" fill="#e0f7fa"/>
+  <rect x="22" y="272" width="180" height="64" rx="6" fill="#fff" stroke="#00838f"/>
+  <text x="112" y="297" text-anchor="middle" font-weight="bold">PREVENT · network</text>
+  <text x="112" y="315" text-anchor="middle" font-size="11.5">which path the call takes</text>
+  <rect x="212" y="272" width="204" height="64" rx="6" fill="#fff" stroke="#00838f" stroke-width="2"/>
+  <text x="314" y="297" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#006064">VPC interface endpoint</text>
+  <text x="314" y="315" text-anchor="middle" font-size="11.5">+ endpoint policy + SG</text>
+  <text x="426" y="288">bedrock-runtime via PrivateLink; the endpoint policy limits which actions</text>
+  <text x="426" y="305">and models pass through it. Gateway endpoints = S3 and DynamoDB only.</text>
+  <text x="426" y="322">In policies: aws:SourceVpce, never aws:SourceIp, for VPC traffic.</text>
+  <text x="854" y="289" font-size="11" fill="#b71c1c">✗ gateway endpoint for</text>
+  <text x="854" y="304" font-size="11" fill="#b71c1c">  Bedrock</text>
+  <text x="854" y="319" font-size="11" fill="#b71c1c">✗ aws:SourceIp / NAT IP</text>
+
+  <!-- 4 API front door -->
+  <rect x="14" y="350" width="1012" height="80" rx="8" fill="#fff8e1"/>
+  <rect x="22" y="358" width="180" height="64" rx="6" fill="#fff" stroke="#ff8f00"/>
+  <text x="112" y="383" text-anchor="middle" font-weight="bold">FILTER · HTTP</text>
+  <text x="112" y="401" text-anchor="middle" font-size="11.5">at the API front door</text>
+  <rect x="212" y="358" width="204" height="64" rx="6" fill="#fff" stroke="#ff8f00" stroke-width="2"/>
+  <text x="314" y="383" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#e65100">API Gateway auth</text>
+  <text x="314" y="401" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#e65100">+ AWS WAF</text>
+  <text x="426" y="374">IAM (SigV4) or a Cognito authorizer; usage plans per API key.</text>
+  <text x="426" y="391">WAF = SQL injection, per-IP floods, countries. On REST APIs, ALB,</text>
+  <text x="426" y="408">CloudFront, AppSync, Cognito; not on an NLB or an HTTP API.</text>
+  <text x="854" y="375" font-size="11" fill="#b71c1c">✗ WAF against prompt</text>
+  <text x="854" y="390" font-size="11" fill="#b71c1c">  injection</text>
+  <text x="854" y="405" font-size="11" fill="#b71c1c">✗ WAF on an NLB</text>
+
+  <!-- 5 guardrails -->
+  <rect x="14" y="436" width="1012" height="80" rx="8" fill="#f3e5f5"/>
+  <rect x="22" y="444" width="180" height="64" rx="6" fill="#fff" stroke="#6a1b9a"/>
+  <text x="112" y="469" text-anchor="middle" font-weight="bold">FILTER · language</text>
+  <text x="112" y="487" text-anchor="middle" font-size="11.5">the prompt and the answer</text>
+  <rect x="212" y="444" width="204" height="64" rx="6" fill="#fff" stroke="#6a1b9a" stroke-width="2"/>
+  <text x="314" y="474" text-anchor="middle" font-weight="bold" font-size="14" fill="#4a148c">Bedrock Guardrails</text>
+  <text x="314" y="492" text-anchor="middle" font-size="11.5">+ the agent's pre-processing prompt</text>
+  <text x="426" y="460">Content filters (harmful, prompt attacks) · denied topics (custom)</text>
+  <text x="426" y="477">· word filters · sensitive information filters (PII) · grounding (hallucination).</text>
+  <text x="426" y="494">Per request: pick one of several pre-built guardrails (guardrailConfig).</text>
+  <text x="854" y="458" font-size="11" fill="#b71c1c">✗ topic filters for harmful</text>
+  <text x="854" y="473" font-size="11" fill="#b71c1c">  content</text>
+  <text x="854" y="488" font-size="11" fill="#b71c1c">✗ create a new guardrail</text>
+  <text x="854" y="503" font-size="11" fill="#b71c1c">  per request</text>
+
+  <!-- 6 data -->
+  <rect x="14" y="522" width="1012" height="80" rx="8" fill="#e8f5e9"/>
+  <rect x="22" y="530" width="180" height="64" rx="6" fill="#fff" stroke="#2e7d32"/>
+  <text x="112" y="555" text-anchor="middle" font-weight="bold">PROTECT · data</text>
+  <text x="112" y="573" text-anchor="middle" font-size="11.5">at rest, in the pipeline</text>
+  <rect x="212" y="530" width="204" height="64" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="2"/>
+  <text x="314" y="555" text-anchor="middle" font-weight="bold" font-size="13" fill="#1b5e20">Macie · Comprehend · KMS</text>
+  <text x="314" y="573" text-anchor="middle" font-weight="bold" font-size="13" fill="#1b5e20">Lake Formation</text>
+  <text x="426" y="546">Macie finds PII in S3 · Comprehend removes it in a pipeline · tokenize</text>
+  <text x="426" y="563">when the real value must come back · customer managed KMS key for</text>
+  <text x="426" y="580">key-policy control · Lake Formation row / column / cell filters.</text>
+  <text x="854" y="547" font-size="11" fill="#b71c1c">✗ Macie to redact</text>
+  <text x="854" y="562" font-size="11" fill="#b71c1c">✗ hashing when the value</text>
+  <text x="854" y="577" font-size="11" fill="#b71c1c">  must come back</text>
+
+  <!-- 7 detect -->
+  <rect x="14" y="608" width="1012" height="80" rx="8" fill="#eceff1"/>
+  <rect x="22" y="616" width="180" height="64" rx="6" fill="#fff" stroke="#455a64"/>
+  <text x="112" y="641" text-anchor="middle" font-weight="bold">DETECT · after the fact</text>
+  <text x="112" y="659" text-anchor="middle" font-size="11.5">find, report, fix</text>
+  <rect x="212" y="616" width="204" height="64" rx="6" fill="#fff" stroke="#455a64" stroke-width="2"/>
+  <text x="314" y="641" text-anchor="middle" font-weight="bold" font-size="13.5" fill="#263238">AWS Config · CloudTrail</text>
+  <text x="314" y="659" text-anchor="middle" font-size="11.5">· invocation logging</text>
+  <text x="426" y="632">Config = continuously check and remediate (detective); a custom rule</text>
+  <text x="426" y="649">(RDK) for custom checks. CloudTrail = who called which API (+ data events,</text>
+  <text x="426" y="666">Insights). Invocation logging = the prompt and response text.</text>
+  <text x="854" y="633" font-size="11" fill="#2e7d32">✓ Config IS right for</text>
+  <text x="854" y="648" font-size="11" fill="#2e7d32">  "continuously check"</text>
+
+  <!-- bottom -->
+  <rect x="14" y="696" width="1012" height="84" rx="8" fill="#fafafa" stroke="#999"/>
+  <text x="520" y="718" text-anchor="middle" font-weight="bold" font-size="14" fill="#222">The test: what does the stem want the control to do?</text>
+  <text x="520" y="742" text-anchor="middle" font-size="13"><tspan font-weight="bold" fill="#bf360c">Stop it everywhere, whatever IAM says</tspan> → SCP   ·   <tspan font-weight="bold" fill="#006064">keep it off the internet</tspan> → interface endpoint + aws:SourceVpce</text>
+  <text x="520" y="766" text-anchor="middle" font-size="13"><tspan font-weight="bold" fill="#e65100">block HTTP attacks</tspan> → WAF   ·   <tspan font-weight="bold" fill="#4a148c">block or mask language</tspan> → Guardrails   ·   <tspan font-weight="bold" fill="#263238">find and fix what exists</tspan> → Config</text>
+</svg>

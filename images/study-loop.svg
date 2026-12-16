@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 790" font-family="Helvetica, Arial, sans-serif" font-size="12.5" data-step="0">
+  <title>How the study loop worked: you watch or test, Agent 1 organizes the notes, Agent 2 checks facts, the notes app tracks progress, Agent 1 updates everything and recommends, you decide</title>
+  <style>
+    .g { transition: opacity .3s; }
+    svg:not([data-step="0"]) .g { opacity: .22; }
+    svg[data-step="1"] .s1, svg[data-step="2"] .s2, svg[data-step="3"] .s3, svg[data-step="4"] .s4,
+    svg[data-step="5"] .s5, svg[data-step="6"] .s6, svg[data-step="7"] .s7 { opacity: 1; }
+    svg[data-step="1"] .s1 .box, svg[data-step="2"] .s2 .box, svg[data-step="3"] .s3 .box, svg[data-step="4"] .s4 .box,
+    svg[data-step="5"] .s5 .box, svg[data-step="6"] .s6 .box, svg[data-step="7"] .s7 .box { stroke-width: 4; }
+    .t { font-size: 15px; font-weight: bold; }
+    .sub { font-size: 11.5px; fill: #555; font-style: italic; }
+    .muted { fill: #555; }
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#455a64"/></marker>
+    <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2e7d32"/></marker>
+  </defs>
+  <rect width="1040" height="790" fill="#ffffff"/>
+
+  <!-- title -->
+  <text x="520" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#222">How my study loop worked</text>
+  <text x="520" y="60" text-anchor="middle" class="sub">Two agents, one notes app, one folder. The loop ran after every course section and every test.</text>
+
+  <!-- legend (always visible) -->
+  <g>
+    <text x="30" y="100" font-weight="bold" fill="#333">Who does what</text>
+    <rect x="30" y="112" width="14" height="14" rx="3" fill="#eceff1" stroke="#37474f" stroke-width="1.5"/><text x="52" y="124">Me</text>
+    <rect x="30" y="134" width="14" height="14" rx="3" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.5"/><text x="52" y="146">Agent 1: Claude Code, keeps the notes</text>
+    <rect x="30" y="156" width="14" height="14" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/><text x="52" y="168">Agent 2: internet access, checks facts</text>
+    <rect x="30" y="178" width="14" height="14" rx="3" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/><text x="52" y="190">Notes app: practice and progress</text>
+  </g>
+
+  <!-- inputs -->
+  <g class="g s1 s2">
+    <rect class="box" x="710" y="86" width="300" height="118" rx="10" fill="#fff3e0" stroke="#e65100" stroke-width="1.5"/>
+    <text x="726" y="108" font-weight="bold" fill="#bf360c">What went in</text>
+    <text x="726" y="128">Udemy course videos</text>
+    <text x="726" y="144" class="muted">(Stephane Maarek, Frank Kane)</text>
+    <text x="726" y="164">AWS Skill Builder: reviews, practice</text>
+    <text x="726" y="180">sets, pretest, official practice exam</text>
+    <text x="726" y="196" class="muted">+ the official exam guide</text>
+  </g>
+
+  <!-- Agent 2 -->
+  <g class="g s3">
+    <rect class="box" x="360" y="86" width="320" height="118" rx="10" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+    <text x="376" y="109" class="t" fill="#1b5e20">Agent 2 · Fact checker</text>
+    <text x="664" y="109" text-anchor="end" font-size="11" fill="#2e7d32">side loop</text>
+    <text x="376" y="130">Checks the claims Agent 1 isn't sure about</text>
+    <text x="376" y="146">against current AWS documentation.</text>
+    <text x="376" y="162">Answers each with a verdict, a quote, a link.</text>
+    <text x="376" y="188" font-size="11.5" font-weight="bold" fill="#1b5e20">36 claims: 17 confirmed · 13 partly right · 6 out of date</text>
+    <line x1="480" y1="206" x2="480" y2="238" stroke="#2e7d32" stroke-width="2" marker-end="url(#arg)" transform="rotate(180 480 222)"/>
+    <line x1="560" y1="206" x2="560" y2="238" stroke="#2e7d32" stroke-width="2" marker-end="url(#arg)"/>
+    <text x="472" y="226" text-anchor="end" font-size="11" fill="#2e7d32">claims (a file)</text>
+    <text x="568" y="226" font-size="11" fill="#2e7d32">verdicts back</text>
+  </g>
+
+  <!-- Row 1 -->
+  <!-- 1 You: watch or test -->
+  <g class="g s1 s7">
+    <rect class="box" x="30" y="242" width="300" height="168" rx="10" fill="#eceff1" stroke="#37474f" stroke-width="1.5"/>
+    <circle cx="52" cy="264" r="12" fill="#37474f"/><text x="52" y="269" text-anchor="middle" fill="#fff" font-weight="bold">1</text>
+    <text x="72" y="270" class="t" fill="#263238">Me · Watch or test</text>
+    <text x="46" y="294">Watch the next course section at 1.5x</text>
+    <text x="46" y="310">and type rough notes, or take a test:</text>
+    <text x="46" y="332">• a quiz in the notes app</text>
+    <text x="56" y="348" class="muted">every answer saved automatically</text>
+    <text x="46" y="370">• an official Skill Builder set</text>
+    <text x="56" y="386" class="muted">I report the result and the misses</text>
+  </g>
+  <g class="g s2"><line x1="332" y1="326" x2="366" y2="326" stroke="#455a64" stroke-width="2" marker-end="url(#ar)"/></g>
+
+  <!-- 2 Agent 1 organize -->
+  <g class="g s2 s3">
+    <rect class="box" x="370" y="242" width="300" height="168" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.5"/>
+    <circle cx="392" cy="264" r="12" fill="#6a1b9a"/><text x="392" y="269" text-anchor="middle" fill="#fff" font-weight="bold">2</text>
+    <text x="412" y="270" class="t" fill="#4a148c">Agent 1 · Organize</text>
+    <text x="386" y="294">Turns rough notes into tables, decision</text>
+    <text x="386" y="310">rules, flashcards and a quiz that explains</text>
+    <text x="386" y="326">every option. My raw notes stay as written.</text>
+    <text x="386" y="348">Checks the section against the exam guide</text>
+    <text x="386" y="364">and adds depth where the course is thin.</text>
+    <text x="386" y="390" class="muted">+ official reviews and question style</text>
+  </g>
+  <g class="g s4"><line x1="672" y1="326" x2="706" y2="326" stroke="#455a64" stroke-width="2" marker-end="url(#ar)"/></g>
+
+  <!-- 3 Notes app -->
+  <g class="g s4">
+    <rect class="box" x="710" y="242" width="300" height="168" rx="10" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/>
+    <circle cx="732" cy="264" r="12" fill="#1565c0"/><text x="732" y="269" text-anchor="middle" fill="#fff" font-weight="bold">3</text>
+    <text x="752" y="270" class="t" fill="#0d47a1">Notes app · Practice, track</text>
+    <text x="726" y="294">Quizzes with shuffled options</text>
+    <text x="726" y="310">First-try score per exam domain and task</text>
+    <text x="726" y="332">Gate: "Ready for Domain N Practice"</text>
+    <text x="726" y="348" class="muted">only when every task has enough answers,</text>
+    <text x="726" y="364" class="muted">the domain is at 75%+ on first tries</text>
+    <text x="726" y="380" class="muted">and no task is under 60%</text>
+  </g>
+
+  <!-- right arrow 3 -> 4 -->
+  <g class="g s5">
+    <line x1="930" y1="412" x2="930" y2="516" stroke="#455a64" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="920" y="468" text-anchor="end" font-size="11" fill="#455a64">results</text>
+  </g>
+
+  <!-- centre band: CLAUDE.md (always visible) -->
+  <g>
+    <rect x="250" y="436" width="540" height="58" rx="29" fill="#fafafa" stroke="#9e9e9e" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="520" y="459" text-anchor="middle" font-weight="bold" fill="#333">Every session starts from the same instruction file (CLAUDE.md)</text>
+    <text x="520" y="479" text-anchor="middle" fill="#555">one goal · written rules · the exam guide decides scope · every fact marked</text>
+  </g>
+
+  <!-- Row 2 -->
+  <!-- 4 Agent 1 update -->
+  <g class="g s5">
+    <rect class="box" x="710" y="520" width="300" height="168" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.5"/>
+    <circle cx="732" cy="542" r="12" fill="#6a1b9a"/><text x="732" y="547" text-anchor="middle" fill="#fff" font-weight="bold">4</text>
+    <text x="752" y="548" class="t" fill="#4a148c">Agent 1 · Update everything</text>
+    <text x="726" y="572">Groups my misses by concept,</text>
+    <text x="726" y="588">one rule per concept</text>
+    <text x="726" y="610">Writes new questions on missed concepts,</text>
+    <text x="726" y="626">at the level of the official questions</text>
+    <text x="726" y="648">Folds in the fact checker's verdicts</text>
+    <text x="726" y="670">Updates cheat sheets, scorecard, the plan</text>
+  </g>
+  <g class="g s6"><line x1="708" y1="604" x2="674" y2="604" stroke="#455a64" stroke-width="2" marker-end="url(#ar)"/></g>
+
+  <!-- 5 Agent 1 recommend -->
+  <g class="g s6">
+    <rect class="box" x="370" y="520" width="300" height="168" rx="10" fill="#f3e5f5" stroke="#6a1b9a" stroke-width="1.5"/>
+    <circle cx="392" cy="542" r="12" fill="#6a1b9a"/><text x="392" y="547" text-anchor="middle" fill="#fff" font-weight="bold">5</text>
+    <text x="412" y="548" class="t" fill="#4a148c">Agent 1 · Recommend</text>
+    <text x="386" y="572">Opens every session with:</text>
+    <text x="386" y="592">• the days left until the exam</text>
+    <text x="386" y="610">• the weakest tasks (under 75%)</text>
+    <text x="386" y="628">• the single most valuable next step</text>
+    <text x="386" y="652" class="muted">Readiness from official results only;</text>
+    <text x="386" y="668" class="muted">its own questions are for practice</text>
+  </g>
+  <g class="g s7"><line x1="368" y1="604" x2="334" y2="604" stroke="#455a64" stroke-width="2" marker-end="url(#ar)"/></g>
+
+  <!-- 6 You decide -->
+  <g class="g s7">
+    <rect class="box" x="30" y="520" width="300" height="168" rx="10" fill="#eceff1" stroke="#37474f" stroke-width="1.5"/>
+    <circle cx="52" cy="542" r="12" fill="#37474f"/><text x="52" y="547" text-anchor="middle" fill="#fff" font-weight="bold">6</text>
+    <text x="72" y="548" class="t" fill="#263238">Me · Decide</text>
+    <text x="46" y="572">• the next course section</text>
+    <text x="46" y="590">• a drill on a weak concept</text>
+    <text x="46" y="608">• an official Skill Builder set</text>
+    <text x="46" y="626">• or stop for the day</text>
+    <text x="46" y="652" class="muted">What to study, what to trust and</text>
+    <text x="46" y="668" class="muted">when to stop stayed my call</text>
+  </g>
+
+  <!-- left arrow 6 -> 1 -->
+  <g class="g s7">
+    <line x1="110" y1="518" x2="110" y2="414" stroke="#455a64" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="120" y="468" font-size="11" font-weight="bold" fill="#455a64">next loop</text>
+  </g>
+
+  <!-- footer / caption -->
+  <rect x="30" y="712" width="980" height="62" rx="10" fill="#263238"/>
+  <text x="520" y="738" text-anchor="middle" font-size="15" font-weight="bold" fill="#ffffff">27 Nov → 7 Dec · two to three hours a day</text>
+  <text x="520" y="760" text-anchor="middle" font-size="12.5" fill="#cfd8dc">Every pass through the loop ended with a recommendation, and with my decision on what to do next.</text>
+</svg>

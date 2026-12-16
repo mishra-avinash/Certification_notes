@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 930" font-family="Helvetica, Arial, sans-serif" font-size="11.5">
+  <title>Caching, explained: what repeats, which cache, and does the FM still run (CloudFront, API Gateway REST cache, semantic cache on MemoryDB for Valkey or OpenSearch k-NN, Bedrock prompt caching)</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+  </defs>
+  <rect width="1040" height="930" fill="#ffffff"/>
+  <text x="520" y="26" text-anchor="middle" font-size="17" font-weight="bold" fill="#222">Caching, explained: what repeats → which cache → does the FM still run?</text>
+  <text x="520" y="46" text-anchor="middle" font-size="12.5" font-style="italic" fill="#444">A request meets caches left to right; the first hit ends it. Red = a trap · ✔ = checked in AWS docs, Dec 2026 · ? = unverified</text>
+
+  <!-- column headers along the request path: x 14 / 268 / 522 / 776, w 248 -->
+  <g font-weight="bold" font-size="13.5" fill="#fff" text-anchor="middle">
+    <rect x="14" y="58" width="248" height="34" rx="7" fill="#1565c0"/><text x="138" y="80">1. CloudFront (edge)</text>
+    <rect x="268" y="58" width="248" height="34" rx="7" fill="#e65100"/><text x="392" y="80">2. API Gateway REST cache</text>
+    <rect x="522" y="58" width="248" height="34" rx="7" fill="#6a1b9a"/><text x="646" y="80">3. Semantic cache (app-side)</text>
+    <rect x="776" y="58" width="248" height="34" rx="7" fill="#2e7d32"/><text x="900" y="80">4. Bedrock prompt caching</text>
+  </g>
+  <line x1="256" y1="75" x2="274" y2="75" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="510" y1="75" x2="528" y2="75" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="764" y1="75" x2="782" y2="75" stroke="#555" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- cards -->
+  <rect x="14" y="98" width="248" height="368" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+  <rect x="268" y="98" width="248" height="368" rx="8" fill="#fff3e0" stroke="#e65100"/>
+  <rect x="522" y="98" width="248" height="368" rx="8" fill="#f3e5f5" stroke="#6a1b9a"/>
+  <rect x="776" y="98" width="248" height="368" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
+
+  <!-- section labels -->
+  <g font-size="10.5" font-weight="bold" fill="#777">
+    <text x="24" y="118">WHAT REPEATS</text><text x="278" y="118">WHAT REPEATS</text><text x="532" y="118">WHAT REPEATS</text><text x="786" y="118">WHAT REPEATS</text>
+    <text x="24" y="170">HOW IT WORKS</text><text x="278" y="170">HOW IT WORKS</text><text x="532" y="170">HOW IT WORKS</text><text x="786" y="170">HOW IT WORKS</text>
+    <text x="24" y="320">THE STEM SAYS</text><text x="278" y="320">THE STEM SAYS</text><text x="532" y="320">THE STEM SAYS</text><text x="786" y="320">THE STEM SAYS</text>
+    <text x="24" y="372">TRAPS</text><text x="278" y="372">TRAPS</text><text x="532" y="372">TRAPS</text><text x="786" y="372">TRAPS</text>
+  </g>
+
+  <!-- col 1 CloudFront -->
+  <text x="24" y="135" font-weight="bold">The whole request, byte for byte,</text>
+  <text x="24" y="150" font-weight="bold">from many users worldwide</text>
+  <text x="24" y="187">Put a hash of the full request</text>
+  <text x="24" y="202">(prompt, model ID, parameters) in</text>
+  <text x="24" y="217">a GET; CloudFront caches the</text>
+  <text x="24" y="232">response per hash, with a TTL.</text>
+  <text x="24" y="247">Only for deterministic answers</text>
+  <text x="24" y="262">(temperature 0, pinned model)</text>
+  <rect x="24" y="276" width="228" height="24" rx="12" fill="#c8e6c9" stroke="#2e7d32"/>
+  <text x="138" y="292" text-anchor="middle" font-weight="bold" fill="#1b5e20">Hit → no FM call, at the edge</text>
+  <text x="24" y="336" font-style="italic">"identical requests", "global",</text>
+  <text x="24" y="351" font-style="italic">"static or repeatable content"</text>
+  <g fill="#b71c1c">
+    <text x="24" y="388">✗ unique, per-user answers:</text>
+    <text x="24" y="403">  CloudFront can't cache them</text>
+    <text x="24" y="421">✗ a semantic cache in each Region</text>
+    <text x="24" y="436">  for identical requests</text>
+  </g>
+
+  <!-- col 2 API Gateway -->
+  <text x="278" y="135" font-weight="bold">Identical requests to one API</text>
+  <text x="278" y="150" font-weight="bold">stage (method + parameters)</text>
+  <text x="278" y="187">Turn on the stage cache: the key is</text>
+  <text x="278" y="202">the chosen request parameters;</text>
+  <text x="278" y="217">GET only by default. TTL 300 s</text>
+  <text x="278" y="232">default, 3,600 s max ✔. REST only:</text>
+  <text x="278" y="247">an HTTP API has no cache ✔.</text>
+  <text x="278" y="262">Flush it when the answers change</text>
+  <rect x="278" y="276" width="228" height="24" rx="12" fill="#c8e6c9" stroke="#2e7d32"/>
+  <text x="392" y="292" text-anchor="middle" font-weight="bold" fill="#1b5e20">Hit → no Lambda, no FM call</text>
+  <text x="278" y="336" font-style="italic">"cache responses at the API",</text>
+  <text x="278" y="351" font-style="italic">"the same request, many clients"</text>
+  <g fill="#b71c1c">
+    <text x="278" y="388">✗ Lambda proxy: no built-in cache,</text>
+    <text x="278" y="403">  routing in code</text>
+    <text x="278" y="421">✗ HTTP API: no cache, no body</text>
+    <text x="278" y="436">  mapping templates</text>
+  </g>
+
+  <!-- col 3 semantic cache -->
+  <text x="532" y="135" font-weight="bold">The meaning: different words,</text>
+  <text x="532" y="150" font-weight="bold">the same question</text>
+  <text x="532" y="187">Embed the query (Bedrock embedding</text>
+  <text x="532" y="202">model) → vector search over cached</text>
+  <text x="532" y="217">queries → similarity ≥ threshold →</text>
+  <text x="532" y="232">return the stored answer.</text>
+  <text x="532" y="247"><tspan font-weight="bold">Store:</tspan> MemoryDB for Valkey</text>
+  <text x="532" y="262">(vector search) or OpenSearch k-NN</text>
+  <rect x="532" y="276" width="228" height="24" rx="12" fill="#c8e6c9" stroke="#2e7d32"/>
+  <text x="646" y="292" text-anchor="middle" font-weight="bold" fill="#1b5e20">Hit → no FM call</text>
+  <text x="532" y="336" font-style="italic">"semantically equivalent", "varied</text>
+  <text x="532" y="351" font-style="italic">phrasing", "reduce FM invocations"</text>
+  <g fill="#b71c1c">
+    <text x="532" y="388">✗ OpenSearch storing text pairs, no</text>
+    <text x="532" y="403">  embeddings</text>
+    <text x="532" y="421">✗ a knowledge base as the cache</text>
+    <text x="532" y="439">✗ DAX · exact match · stemming</text>
+  </g>
+
+  <!-- col 4 prompt caching -->
+  <text x="786" y="135" font-weight="bold">The prefix: same instructions and</text>
+  <text x="786" y="150" font-weight="bold">documents, new questions each time</text>
+  <text x="786" y="187">Static first (instructions, uploaded</text>
+  <text x="786" y="202">documents, images), then a cache</text>
+  <text x="786" y="217">checkpoint in the system and</text>
+  <text x="786" y="232">messages fields, the question last.</text>
+  <text x="786" y="247">Minimum 512–4,096 tokens per</text>
+  <text x="786" y="262">checkpoint, by model ✔ (else no cache)</text>
+  <rect x="786" y="276" width="228" height="24" rx="12" fill="#ffe0b2" stroke="#e65100"/>
+  <text x="900" y="292" text-anchor="middle" font-weight="bold" fill="#bf360c">FM still runs; the prefix is cheaper</text>
+  <text x="786" y="336" font-style="italic">"upload documents, then ask several</text>
+  <text x="786" y="351" font-style="italic">questions"</text>
+  <g fill="#b71c1c">
+    <text x="786" y="388">✗ prompt context in ElastiCache:</text>
+    <text x="786" y="403">  the model still reprocesses it</text>
+    <text x="786" y="421">✗ a semantic cache: every question</text>
+    <text x="786" y="436">  is different</text>
+  </g>
+
+  <!-- recipe -->
+  <rect x="14" y="478" width="500" height="214" rx="8" fill="#f3e5f5" stroke="#6a1b9a"/>
+  <text x="26" y="500" font-size="14" font-weight="bold" fill="#4a148c">Build a semantic cache: the recipe</text>
+  <g font-size="12">
+    <text x="26" y="522"><tspan font-weight="bold">1.</tspan> Embed the query with the <tspan font-weight="bold">same</tspan> embedding model as the cache</text>
+    <text x="26" y="543"><tspan font-weight="bold">2.</tspan> Scope the search: tenant, language, model + prompt version <tspan fill="#777">?</tspan></text>
+    <text x="26" y="564"><tspan font-weight="bold">3.</tspan> Vector search (MemoryDB · OpenSearch k-NN); hit if</text>
+    <text x="40" y="580">similarity ≥ a tuned threshold</text>
+    <text x="26" y="601"><tspan font-weight="bold">4.</tspan> Hit → stored answer · miss → call the FM, store embedding + answer</text>
+    <text x="26" y="622"><tspan font-weight="bold">5.</tspan> TTL per category; invalidate when the source data changes</text>
+    <text x="26" y="643"><tspan font-weight="bold">6.</tspan> Monitor hit ratio, latency and wrong hits (dashboards, CloudWatch)</text>
+    <text x="26" y="672" fill="#555">Threshold too low → wrong answers; too high → almost no hits.</text>
+    <text x="26" y="686" fill="#555">Stores: OpenSearch k-NN · MemoryDB · ElastiCache for Valkey 8.2+ ✔</text>
+  </g>
+
+  <!-- other caches -->
+  <rect x="526" y="478" width="500" height="214" rx="8" fill="#fafafa" stroke="#999"/>
+  <text x="538" y="500" font-size="14" font-weight="bold" fill="#222">Other caches that show up in the answers</text>
+  <g font-size="12">
+    <text x="538" y="522"><tspan font-weight="bold">DAX</tspan> in front of DynamoDB: recent conversations in a</text>
+    <text x="552" y="538">single-table design</text>
+    <text x="538" y="559"><tspan font-weight="bold">ElastiCache + a prompt hash:</tspan> exact repeats with</text>
+    <text x="552" y="575">deterministic output, e.g. validated SQL</text>
+    <text x="538" y="596"><tspan font-weight="bold">Embedding cache:</tspan> don't re-embed the same text</text>
+    <text x="538" y="617"><tspan font-weight="bold">Fallback ladder:</tspan> primary model → smaller model →</text>
+    <text x="552" y="633">cached response → static reply</text>
+    <text x="538" y="654"><tspan font-weight="bold">Agent conversation context:</tspan> InvokeAgent sessionState,</text>
+    <text x="552" y="670" fill="#b71c1c">✗ DynamoDB via Lambda · ✗ ElastiCache</text>
+  </g>
+
+  <!-- don't cache -->
+  <rect x="14" y="704" width="1012" height="112" rx="8" fill="#ffebee" stroke="#c62828"/>
+  <text x="26" y="726" font-size="14" font-weight="bold" fill="#b71c1c">Don't cache when… (the flip)</text>
+  <g font-size="12">
+    <text x="26" y="748"><tspan font-weight="bold">The data changes during the day</tspan> → backoff + Provisioned Throughput for 429s, not a cache</text>
+    <text x="26" y="768"><tspan font-weight="bold">Every answer is unique to the user</tspan> → nothing to reuse; CloudFront can't help</text>
+    <text x="26" y="788"><tspan font-weight="bold">Retrieval is the problem</tspan> (bad chunks) → fix chunking + hybrid search; a cache only repeats bad answers</text>
+    <text x="26" y="808"><tspan font-weight="bold">The first answer is too slow</tspan> → stream it · <tspan font-weight="bold">PII detection results</tspan> → caching them is a risk</text>
+  </g>
+
+  <!-- the test -->
+  <rect x="14" y="828" width="1012" height="90" rx="8" fill="#fafafa" stroke="#999"/>
+  <text x="520" y="850" text-anchor="middle" font-weight="bold" font-size="14" fill="#222">The test: what repeats?</text>
+  <text x="520" y="874" text-anchor="middle" font-size="13"><tspan font-weight="bold" fill="#0d47a1">the whole request</tspan> → CloudFront or the API Gateway REST cache   ·   <tspan font-weight="bold" fill="#4a148c">the meaning</tspan> → a semantic cache (embeddings)</text>
+  <text x="520" y="898" text-anchor="middle" font-size="13"><tspan font-weight="bold" fill="#1b5e20">the prefix</tspan> → prompt caching   ·   <tspan font-weight="bold" fill="#b71c1c">nothing</tspan> → don't cache: stream, route to a smaller model, or provision</text>
+</svg>

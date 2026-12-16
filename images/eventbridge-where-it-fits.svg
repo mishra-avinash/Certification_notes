@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 1090" font-family="Helvetica, Arial, sans-serif" font-size="11.5">
+  <title>Amazon EventBridge, explained: how it works (sources, bus and rules, targets), where it is the answer, where it is the trap, and EventBridge vs SNS vs SQS vs Step Functions vs Kinesis</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2185b"/></marker>
+  </defs>
+  <rect width="1040" height="1090" fill="#ffffff"/>
+  <text x="520" y="26" text-anchor="middle" font-size="17" font-weight="bold" fill="#222">Amazon EventBridge, explained: a router for "something happened" (or "it's time")</text>
+  <text x="520" y="46" text-anchor="middle" font-size="12" font-style="italic" fill="#444">It moves small events to targets. It doesn't store the words, measure numbers, hold state or block anything · ✔ checked in AWS docs, Dec 2026 · ⚠ may change</text>
+
+  <!-- ===== A: how it works ===== -->
+  <text x="14" y="74" font-size="14" font-weight="bold" fill="#222">1. How it works: source → bus + rule → target</text>
+  <!-- sources -->
+  <g font-size="11">
+    <rect x="14" y="84" width="300" height="86" rx="7" fill="#fff3e0" stroke="#e65100"/>
+    <text x="24" y="101" font-weight="bold" font-size="12" fill="#bf360c">AWS service events</text>
+    <text x="24" y="117">S3 object created / deleted (turn on EventBridge</text>
+    <text x="24" y="131">  notifications for the bucket)</text>
+    <text x="24" y="146">Bedrock batch + customization job state changes</text>
+    <text x="24" y="161">Glue Data Quality · Macie · Config · Model Registry</text>
+
+    <rect x="14" y="178" width="300" height="44" rx="7" fill="#fff3e0" stroke="#e65100"/>
+    <text x="24" y="195" font-weight="bold" font-size="12" fill="#bf360c">SaaS partner event bus</text>
+    <text x="24" y="211">Zendesk, Salesforce, … events arrive, no polling code</text>
+
+    <rect x="14" y="230" width="300" height="44" rx="7" fill="#fff3e0" stroke="#e65100"/>
+    <text x="24" y="247" font-weight="bold" font-size="12" fill="#bf360c">Custom apps: PutEvents</text>
+    <text x="24" y="263">e.g. a webhook Lambda puts events on a custom bus</text>
+
+    <rect x="14" y="282" width="300" height="44" rx="7" fill="#fff3e0" stroke="#e65100"/>
+    <text x="24" y="299" font-weight="bold" font-size="12" fill="#bf360c">EventBridge Scheduler: "it's time"</text>
+    <text x="24" y="315">cron or rate: every 45 min, nightly, business hours</text>
+  </g>
+  <!-- bus -->
+  <rect x="344" y="84" width="352" height="242" rx="9" fill="#fce4ec" stroke="#c2185b" stroke-width="2"/>
+  <text x="520" y="104" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#880e4f">EVENT BUS + RULES</text>
+  <g font-size="11">
+    <text x="356" y="122">Buses: default · partner · custom (cross-account by policy)</text>
+    <text x="356" y="142" font-weight="bold" fill="#880e4f">Rule = an event pattern (or a schedule)</text>
+    <text x="356" y="157">Match fields, prefixes, numbers (amount &gt; 200), so only</text>
+    <text x="356" y="171">the events that need the FM trigger it</text>
+    <text x="356" y="191" font-weight="bold" fill="#880e4f">Input transformer</text>
+    <text x="356" y="205">Pick fields, build one payload shape, with no Lambda</text>
+    <text x="356" y="225" font-weight="bold" fill="#880e4f">Per target: retry policy → SQS DLQ</text>
+    <text x="356" y="239">Retries up to 24 h ⚠, then failed events go to the DLQ</text>
+    <text x="356" y="259" font-weight="bold" fill="#880e4f">Archive + replay · Schema Registry</text>
+    <text x="356" y="273">Archive = ALL matching events (not just failures)</text>
+    <text x="356" y="293" font-weight="bold" fill="#880e4f">Pipes: 1 source → filter → enrich → 1 target</text>
+    <text x="356" y="307">One direction, no branching or decisions</text>
+  </g>
+  <!-- targets -->
+  <g font-size="11">
+    <rect x="726" y="84" width="300" height="44" rx="7" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="736" y="101" font-weight="bold" font-size="12" fill="#1b5e20">Lambda</text>
+    <text x="736" y="117">calls Bedrock or Comprehend, remediates, alerts</text>
+    <rect x="726" y="136" width="300" height="44" rx="7" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="736" y="153" font-weight="bold" font-size="12" fill="#1b5e20">Step Functions</text>
+    <text x="736" y="169">the known sequence (Transcribe → Bedrock), no Lambda</text>
+    <rect x="726" y="188" width="300" height="44" rx="7" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="736" y="205" font-weight="bold" font-size="12" fill="#1b5e20">SQS</text>
+    <text x="736" y="221">buffer at the consumer's pace · one queue per consumer</text>
+    <rect x="726" y="240" width="300" height="44" rx="7" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="736" y="257" font-weight="bold" font-size="12" fill="#1b5e20">SNS</text>
+    <text x="736" y="273">notify people · push to many subscribers</text>
+    <rect x="726" y="292" width="300" height="34" rx="7" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="736" y="314">Also: API destinations (HTTP) · Kinesis · CodePipeline</text>
+  </g>
+  <g stroke="#c2185b" stroke-width="2.2" fill="none">
+    <line x1="314" y1="205" x2="342" y2="205" marker-end="url(#a)"/>
+    <line x1="696" y1="205" x2="724" y2="205" marker-end="url(#a)"/>
+  </g>
+
+  <!-- ===== B: where it is the answer ===== -->
+  <text x="14" y="356" font-size="14" font-weight="bold" fill="#1b5e20">2. Where it is the answer ✓</text>
+  <g font-size="11">
+    <rect x="14" y="366" width="330" height="112" rx="7" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="24" y="384" font-weight="bold" font-size="12">An upload starts a workflow</text>
+    <text x="24" y="401" font-weight="bold" fill="#1b5e20">S3 → EventBridge → Step Functions</text>
+    <text x="24" y="417">Videos: Transcribe + Rekognition + Bedrock</text>
+    <text x="24" y="431" fill="#b71c1c">  ✗ BDA: no celebrity recognition</text>
+    <text x="24" y="447">Per-clinic prefix filter, no extra code</text>
+    <text x="24" y="461">  (an event pattern matching the key prefix)</text>
+
+    <rect x="355" y="366" width="330" height="112" rx="7" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="365" y="384" font-weight="bold" font-size="12">It's time: run something on a schedule</text>
+    <text x="365" y="401" font-weight="bold" fill="#1b5e20">Scheduler → Lambda</text>
+    <text x="365" y="417">Keep an imported model warm every 45 min</text>
+    <text x="365" y="431">  so it isn't evicted when idle ⚠</text>
+    <text x="365" y="447">Golden-dataset regression tests</text>
+    <text x="365" y="461">Pick the guardrail by business hours</text>
+
+    <rect x="696" y="366" width="330" height="112" rx="7" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="706" y="384" font-weight="bold" font-size="12">A finding or result needs a reaction</text>
+    <text x="706" y="401" font-weight="bold" fill="#1b5e20">Service event → rule → Lambda / SNS</text>
+    <text x="706" y="417">Glue DQ score below threshold → alert</text>
+    <text x="706" y="431">Macie finding → remediation Lambda</text>
+    <text x="706" y="447">Model registered → compliance check</text>
+    <text x="706" y="461">Guardrail alarm → compliance workflow</text>
+
+    <rect x="14" y="486" width="330" height="96" rx="7" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="24" y="504" font-weight="bold" font-size="12">Business events → the FM, loosely coupled</text>
+    <text x="24" y="521" font-weight="bold" fill="#1b5e20">rule (pattern) → Lambda → Bedrock</text>
+    <text x="24" y="537">Product viewed / added to cart</text>
+    <text x="24" y="551">Only matching events call the FM (numeric match)</text>
+    <text x="24" y="565">Webhook: ack fast, put on a bus, process later</text>
+
+    <rect x="355" y="486" width="330" height="96" rx="7" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="365" y="504" font-weight="bold" font-size="12">One event, several independent consumers</text>
+    <text x="365" y="521" font-weight="bold" fill="#1b5e20">rule → one SQS queue per consumer</text>
+    <text x="365" y="537">Equal to SNS → SQS fan-out; each queue retries</text>
+    <text x="365" y="551">on its own and has its own DLQ</text>
+    <text x="365" y="565" fill="#b71c1c">  ✗ assuming only SNS can fan out</text>
+
+    <rect x="696" y="486" width="330" height="96" rx="7" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="706" y="504" font-weight="bold" font-size="12">Workflow + events together</text>
+    <text x="706" y="521" font-weight="bold" fill="#1b5e20">Step Functions + EventBridge</text>
+    <text x="706" y="537">The known sequence in Step Functions; events</text>
+    <text x="706" y="551">start or resume it, and it emits events</text>
+    <text x="706" y="565">  (this is "hybrid orchestration")</text>
+  </g>
+
+  <!-- ===== C: where it's the trap ===== -->
+  <text x="14" y="612" font-size="14" font-weight="bold" fill="#b71c1c">3. Where it's the trap ✗ (the stem needs something EventBridge doesn't do)</text>
+  <rect x="14" y="620" width="1012" height="236" rx="8" fill="#ffebee" stroke="#c62828"/>
+  <g font-size="11.5">
+    <text x="26" y="641" font-weight="bold" fill="#333">The stem needs…</text>
+    <text x="330" y="641" font-weight="bold" fill="#333">…so not EventBridge but</text>
+    <text x="680" y="641" font-weight="bold" fill="#333">Common trap</text>
+    <line x1="22" y1="648" x2="1018" y2="648" stroke="#e57373"/>
+
+    <text x="26" y="666">the <tspan font-weight="bold">words</tspan>: prompts, responses, images</text>
+    <text x="330" y="666">model <tspan font-weight="bold">invocation logging</tspan> → CloudWatch Logs / S3</text>
+    <text x="680" y="666" fill="#b71c1c">✗ EventBridge rules on Bedrock events (no bodies)</text>
+
+    <text x="26" y="689">a <tspan font-weight="bold">number over time</tspan>: latency, confidence</text>
+    <text x="330" y="689"><tspan font-weight="bold">CloudWatch</tspan> metrics + alarms</text>
+    <text x="680" y="689" fill="#b71c1c">✗ EventBridge custom events to track scores</text>
+
+    <text x="26" y="712">a <tspan font-weight="bold">sequence with state</tspan>, branching, agents</text>
+    <text x="330" y="712"><tspan font-weight="bold">Step Functions</tspan> or the agent SDK</text>
+    <text x="680" y="712" fill="#b71c1c">✗ chained rules or Pipes (no branching)</text>
+
+    <text x="26" y="735"><tspan font-weight="bold">resilience</tspan> when a model degrades</text>
+    <text x="330" y="735">Step Functions <tspan font-weight="bold">circuit breaker</tspan> + cross-Region inference</text>
+    <text x="680" y="735" fill="#b71c1c">✗ a DLQ + an EventBridge rule</text>
+
+    <text x="26" y="758">near-real-time <tspan font-weight="bold">KB updates</tspan></text>
+    <text x="330" y="758">S3 event → SQS → Lambda → Ingest / Delete KB documents</text>
+    <text x="680" y="758" fill="#b71c1c">✗ a Scheduler poll every 5 min</text>
+
+    <text x="26" y="781"><tspan font-weight="bold">prevention</tspan> or auto-fixed compliance</text>
+    <text x="330" y="781"><tspan font-weight="bold">SCP</tspan> / IAM to prevent · <tspan font-weight="bold">Config rule</tspan> + remediation</text>
+    <text x="680" y="781" fill="#b71c1c">✗ an EventBridge rule: it reacts, can't block</text>
+
+    <text x="26" y="804"><tspan font-weight="bold">data quality</tspan> checks</text>
+    <text x="330" y="804"><tspan font-weight="bold">Glue Data Quality</tspan> (EventBridge only sends the alert)</text>
+    <text x="680" y="804" fill="#b71c1c">✗ Athena SQL + an EventBridge Lambda</text>
+
+    <text x="26" y="827">connectors to <tspan font-weight="bold">many document systems</tspan></text>
+    <text x="330" y="827"><tspan font-weight="bold">KB data source connectors</tspan> (no EventBridge + Glue glue)</text>
+    <text x="680" y="827" fill="#b71c1c">✗ Kendra + custom connectors + EventBridge</text>
+    <text x="26" y="848" font-size="11" fill="#555">Read it both ways: EventBridge is wrong for the jobs in this table, and right wherever a trigger or a schedule is the answer (section 2).</text>
+  </g>
+
+  <!-- ===== D: which messaging service ===== -->
+  <text x="14" y="884" font-size="14" font-weight="bold" fill="#222">4. Which one? EventBridge vs SNS vs SQS vs Step Functions vs Kinesis</text>
+  <g font-size="11">
+    <rect x="14" y="894" width="196" height="96" rx="7" fill="#fce4ec" stroke="#c2185b"/>
+    <text x="24" y="912" font-weight="bold" font-size="12" fill="#880e4f">EventBridge</text>
+    <text x="24" y="928">Route by content (rules),</text>
+    <text x="24" y="942">AWS + SaaS events,</text>
+    <text x="24" y="956">schedules, transform</text>
+    <text x="24" y="976" font-style="italic">"when X happens, do Y"</text>
+
+    <rect x="218" y="894" width="196" height="96" rx="7" fill="#fff8e1" stroke="#f9a825"/>
+    <text x="228" y="912" font-weight="bold" font-size="12" fill="#8d6e00">SNS</text>
+    <text x="228" y="928">Push one message to many</text>
+    <text x="228" y="942">subscribers at once;</text>
+    <text x="228" y="956">email, SMS, queues</text>
+    <text x="228" y="976" font-style="italic">"tell everyone now"</text>
+
+    <rect x="422" y="894" width="196" height="96" rx="7" fill="#e3f2fd" stroke="#1565c0"/>
+    <text x="432" y="912" font-weight="bold" font-size="12" fill="#0d47a1">SQS</text>
+    <text x="432" y="928">Buffer; the consumer pulls</text>
+    <text x="432" y="942">at its own pace; visibility</text>
+    <text x="432" y="956">timeout, DLQ, FIFO</text>
+    <text x="432" y="976" font-style="italic">"absorb the spike"</text>
+
+    <rect x="626" y="894" width="196" height="96" rx="7" fill="#e8f5e9" stroke="#2e7d32"/>
+    <text x="636" y="912" font-weight="bold" font-size="12" fill="#1b5e20">Step Functions</text>
+    <text x="636" y="928">A known sequence with</text>
+    <text x="636" y="942">state, retries, Choice,</text>
+    <text x="636" y="956">Map, human approval</text>
+    <text x="636" y="976" font-style="italic">"do A, then B, then C"</text>
+
+    <rect x="830" y="894" width="196" height="96" rx="7" fill="#ede7f6" stroke="#4527a0"/>
+    <text x="840" y="912" font-weight="bold" font-size="12" fill="#311b92">Kinesis</text>
+    <text x="840" y="928">A continuous, ordered,</text>
+    <text x="840" y="942">high-volume stream that</text>
+    <text x="840" y="956">many readers can replay</text>
+    <text x="840" y="976" font-style="italic">"clickstream, telemetry"</text>
+  </g>
+
+  <!-- test -->
+  <rect x="14" y="1002" width="1012" height="78" rx="8" fill="#fafafa" stroke="#999"/>
+  <text x="520" y="1024" text-anchor="middle" font-weight="bold" font-size="14" fill="#222">The test: is it a discrete event (or a time) that should START something?</text>
+  <text x="520" y="1047" text-anchor="middle" font-size="12.5"><tspan font-weight="bold" fill="#880e4f">Yes</tspan> → EventBridge (rule or Scheduler) → Lambda / Step Functions / SQS / SNS</text>
+  <text x="520" y="1069" text-anchor="middle" font-size="12.5"><tspan font-weight="bold" fill="#b71c1c">No, it needs</tspan> the words → invocation logging · a number → CloudWatch · state → Step Functions · a buffer → SQS · prevention → SCP / IAM</text>
+</svg>

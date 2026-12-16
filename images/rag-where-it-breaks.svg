@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 680" font-family="Helvetica, Arial, sans-serif" font-size="11">
+  <title>RAG, explained: where it breaks and which knob fixes it, from sources and chunking to retrieval, reranking, generation and evaluation</title>
+  <rect width="1040" height="680" fill="#ffffff"/>
+  <text x="520" y="26" text-anchor="middle" font-size="17" font-weight="bold" fill="#222">RAG, explained: where it breaks → which knob fixes it</text>
+  <text x="520" y="46" text-anchor="middle" font-size="12.5" font-style="italic" fill="#444">Find the stage first. Grey = the symptom in the stem · bold = the fix · red = a common trap</text>
+
+  <text x="14" y="74" font-size="13.5" font-weight="bold" fill="#e65100">Build the index (before any question)</text>
+  <!-- row 1 cards: x 14,218,422,626,830 w196 y 82..300 -->
+  <g>
+    <rect x="14" y="82" width="196" height="218" rx="7" fill="#fff3e0" stroke="#e65100"/>
+    <rect x="14" y="82" width="196" height="26" rx="7" fill="#e65100"/>
+    <text x="112" y="100" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#fff">1. Sources</text>
+    <text x="22" y="124" fill="#555">Many document systems</text>
+    <text x="22" y="139" font-weight="bold">→ KB data source connectors</text>
+    <text x="22" y="157" fill="#555">Documents change every day</text>
+    <text x="22" y="172" font-weight="bold">→ incremental sync</text>
+    <text x="22" y="186">  (StartIngestionJob, batched)</text>
+    <text x="22" y="204" fill="#555">Metadata to filter on</text>
+    <text x="22" y="219" font-weight="bold">→ S3 system metadata (dates),</text>
+    <text x="22" y="233" font-weight="bold">  user metadata (author), tags</text>
+    <text x="22" y="256" fill="#b71c1c">✗ Kendra custom connectors</text>
+    <text x="22" y="271" fill="#b71c1c">✗ DynamoDB for authorship</text>
+
+    <rect x="218" y="82" width="196" height="218" rx="7" fill="#fff3e0" stroke="#e65100"/>
+    <rect x="218" y="82" width="196" height="26" rx="7" fill="#e65100"/>
+    <text x="316" y="100" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#fff">2. Validate and clean</text>
+    <text x="226" y="124" fill="#555">Incomplete or bad records</text>
+    <text x="226" y="139" font-weight="bold">→ Glue Data Quality:</text>
+    <text x="226" y="153">  DQDL rules in the ETL job +</text>
+    <text x="226" y="167">  catalog rules, anomaly detection</text>
+    <text x="226" y="185" fill="#555">PII must not reach the chunks</text>
+    <text x="226" y="200" font-weight="bold">→ Comprehend redaction</text>
+    <text x="226" y="214">  (KB custom transformation)</text>
+    <text x="226" y="256" fill="#b71c1c">✗ Athena queries + Lambda</text>
+    <text x="226" y="271" fill="#b71c1c">✗ Macie (it finds PII, it</text>
+    <text x="226" y="286" fill="#b71c1c">  doesn't redact it)</text>
+
+    <rect x="422" y="82" width="196" height="218" rx="7" fill="#fff3e0" stroke="#e65100"/>
+    <rect x="422" y="82" width="196" height="26" rx="7" fill="#e65100"/>
+    <text x="520" y="100" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#fff">3. Chunk</text>
+    <text x="430" y="124" fill="#555">Clear headings / sections</text>
+    <text x="430" y="139" font-weight="bold">→ hierarchical chunking</text>
+    <text x="430" y="157" fill="#555">Topics shift mid-section</text>
+    <text x="430" y="172" font-weight="bold">→ semantic chunking</text>
+    <text x="430" y="190" fill="#555">Structure varies wildly (HTML)</text>
+    <text x="430" y="205" font-weight="bold">→ custom chunking Lambda</text>
+    <text x="430" y="223" fill="#555">8,000-token chunks score badly</text>
+    <text x="430" y="238" font-weight="bold">→ smaller chunks + overlap</text>
+    <text x="430" y="256" fill="#b71c1c">✗ built-in hierarchical for very</text>
+    <text x="430" y="271" fill="#b71c1c">  uneven documents</text>
+
+    <rect x="626" y="82" width="196" height="218" rx="7" fill="#fff3e0" stroke="#e65100"/>
+    <rect x="626" y="82" width="196" height="26" rx="7" fill="#e65100"/>
+    <text x="724" y="100" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#fff">4. Embed</text>
+    <text x="634" y="124" fill="#555">Quality fell after changing</text>
+    <text x="634" y="138" fill="#555">the embedding model</text>
+    <text x="634" y="153" font-weight="bold">→ one model per index: re-embed</text>
+    <text x="634" y="167">  everything, don't mix vectors</text>
+    <text x="634" y="185" fill="#555">Long documents always win</text>
+    <text x="634" y="200" font-weight="bold">→ normalize the vectors</text>
+    <text x="634" y="214">  (dot product = cosine)</text>
+    <text x="634" y="232" fill="#555">Exact IDs never match</text>
+    <text x="634" y="247">→ not an embedding problem:</text>
+    <text x="634" y="261">  use hybrid search (step 7)</text>
+
+    <rect x="830" y="82" width="196" height="218" rx="7" fill="#fff3e0" stroke="#e65100"/>
+    <rect x="830" y="82" width="196" height="26" rx="7" fill="#e65100"/>
+    <text x="928" y="100" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#fff">5. Index (vector store)</text>
+    <text x="838" y="124" fill="#555">More read QPS needed</text>
+    <text x="838" y="139" font-weight="bold">→ replica shards</text>
+    <text x="838" y="157" fill="#555">Memory cost too high</text>
+    <text x="838" y="172" font-weight="bold">→ IVF + PQ (costs recall)</text>
+    <text x="838" y="190" fill="#555">JVMMemoryPressure alarms</text>
+    <text x="838" y="205" font-weight="bold">→ fewer, bigger shards</text>
+    <text x="838" y="223" fill="#555">Old, rarely used indices</text>
+    <text x="838" y="238" font-weight="bold">→ ISM: UltraWarm → cold</text>
+    <text x="838" y="256" fill="#b71c1c">✗ IVF + PQ to serve more reads</text>
+  </g>
+
+  <text x="14" y="326" font-size="13.5" font-weight="bold" fill="#1565c0">Answer a question</text>
+  <!-- row 2 cards y 334..552 -->
+  <g>
+    <rect x="14" y="334" width="196" height="218" rx="7" fill="#e3f2fd" stroke="#1565c0"/>
+    <rect x="14" y="334" width="196" height="26" rx="7" fill="#1565c0"/>
+    <text x="112" y="352" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#fff">6. Query</text>
+    <text x="22" y="376" fill="#555">"Compare A and B" finds only A</text>
+    <text x="22" y="391" font-weight="bold">→ query decomposition</text>
+    <text x="22" y="405">  (one sub-query per item)</text>
+    <text x="22" y="423" fill="#555">Short or vague questions</text>
+    <text x="22" y="438" font-weight="bold">→ query expansion / rewriting</text>
+    <text x="22" y="456" fill="#555">Only this tenant / this year</text>
+    <text x="22" y="471" font-weight="bold">→ metadata filters</text>
+    <text x="22" y="508" fill="#b71c1c">✗ semantic chunking for the</text>
+    <text x="22" y="523" fill="#b71c1c">  comparison query</text>
+
+    <rect x="218" y="334" width="196" height="218" rx="7" fill="#e3f2fd" stroke="#1565c0"/>
+    <rect x="218" y="334" width="196" height="26" rx="7" fill="#1565c0"/>
+    <text x="316" y="352" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#fff">7. Retrieve</text>
+    <text x="226" y="376" fill="#555">Part numbers, error codes</text>
+    <text x="226" y="391" font-weight="bold">→ hybrid search</text>
+    <text x="226" y="405">  (keyword + vector)</text>
+    <text x="226" y="423" fill="#555">Right doc at k = 25, not k = 3</text>
+    <text x="226" y="438" font-weight="bold">→ rerank (step 8), keep the</text>
+    <text x="226" y="452" font-weight="bold">  embedding model</text>
+    <text x="226" y="470" fill="#555">Answers miss new documents</text>
+    <text x="226" y="485" font-weight="bold">→ sync the KB (step 1)</text>
+    <text x="226" y="508" fill="#b71c1c">✗ a bigger embedding model</text>
+    <text x="226" y="523" fill="#b71c1c">✗ k = 50 "to be safe"</text>
+
+    <rect x="422" y="334" width="196" height="218" rx="7" fill="#e3f2fd" stroke="#1565c0"/>
+    <rect x="422" y="334" width="196" height="26" rx="7" fill="#1565c0"/>
+    <text x="520" y="352" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#fff">8. Rerank</text>
+    <text x="430" y="376" fill="#555">Summaries are off-topic for</text>
+    <text x="430" y="390" fill="#555">the case they're about</text>
+    <text x="430" y="405" font-weight="bold">→ a Bedrock rerank model,</text>
+    <text x="430" y="419" font-weight="bold">  or reranking in the KB</text>
+    <text x="430" y="437">Retrieve a moderate k, then</text>
+    <text x="430" y="451">put the best chunks on top</text>
+    <text x="430" y="508" fill="#b71c1c">✗ retrieve more documents</text>
+
+    <rect x="626" y="334" width="196" height="218" rx="7" fill="#e3f2fd" stroke="#1565c0"/>
+    <rect x="626" y="334" width="196" height="26" rx="7" fill="#1565c0"/>
+    <text x="724" y="352" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#fff">9. Generate</text>
+    <text x="634" y="376" fill="#555">Answers lack our own facts</text>
+    <text x="634" y="391" font-weight="bold">→ add RAG (retrieval) at all</text>
+    <text x="634" y="409" fill="#555">Claims not in the sources</text>
+    <text x="634" y="424" font-weight="bold">→ contextual grounding check</text>
+    <text x="634" y="442" fill="#555">Users must see the sources</text>
+    <text x="634" y="457" font-weight="bold">→ RetrieveAndGenerate</text>
+    <text x="634" y="471" font-weight="bold">  citations</text>
+    <text x="634" y="508" fill="#b71c1c">✗ "it's already a GenAI app"</text>
+    <text x="634" y="523" fill="#b71c1c">  (so no RAG needed)</text>
+
+    <rect x="830" y="334" width="196" height="218" rx="7" fill="#e3f2fd" stroke="#1565c0"/>
+    <rect x="830" y="334" width="196" height="26" rx="7" fill="#1565c0"/>
+    <text x="928" y="352" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#fff">10. Evaluate</text>
+    <text x="838" y="376" fill="#555">Did retrieval improve?</text>
+    <text x="838" y="391" font-weight="bold">→ RAG eval, retrieve only</text>
+    <text x="838" y="405">  (context relevance, coverage)</text>
+    <text x="838" y="423" fill="#555">Is the answer right?</text>
+    <text x="838" y="438" font-weight="bold">→ retrieve and generate</text>
+    <text x="838" y="452">  (correctness, faithfulness,</text>
+    <text x="838" y="466">  citation precision / coverage)</text>
+    <text x="838" y="484" fill="#555">RAG not on Bedrock</text>
+    <text x="838" y="499" font-weight="bold">→ Bring Your Own Inference</text>
+  </g>
+
+  <!-- bottom -->
+  <rect x="14" y="566" width="1012" height="102" rx="8" fill="#fafafa" stroke="#999"/>
+  <text x="520" y="590" text-anchor="middle" font-weight="bold" font-size="14" fill="#222">Read the symptom, find the stage</text>
+  <text x="30" y="614" font-size="12.5"><tspan font-weight="bold" fill="#e65100">The right document isn't in the index at all</tspan> → steps 1–3: sources, sync, chunking.</text>
+  <text x="30" y="636" font-size="12.5"><tspan font-weight="bold" fill="#1565c0">It's in the index but not returned, or not on top</tspan> → steps 6–8: decomposition, hybrid search, reranking.</text>
+  <text x="30" y="658" font-size="12.5"><tspan font-weight="bold" fill="#6a1b9a">It's returned, but the answer is still wrong</tspan> → step 9: grounding check, prompt, citations. Then measure (step 10).</text>
+</svg>

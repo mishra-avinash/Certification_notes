@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 900" font-family="Helvetica, Arial, sans-serif" font-size="11.5">
+  <title>Where do the vectors live: vector stores and document databases for RAG on AWS, and when to pick each (Bedrock Knowledge Bases, OpenSearch Serverless and managed, Aurora pgvector, Neptune Analytics, DocumentDB, RDS, DynamoDB, S3 Vectors, Kendra)</title>
+  <rect width="1040" height="900" fill="#ffffff"/>
+  <text x="520" y="26" text-anchor="middle" font-size="17" font-weight="bold" fill="#222">Where do the vectors live? Pick the store by the stem's dominant need</text>
+  <text x="520" y="45" text-anchor="middle" font-size="12.5" font-style="italic" fill="#444">Bold = pick it when · grey = watch out · red = a common trap · ⚠ = newer than the exam guide or may change</text>
+
+  <!-- Bedrock KB banner -->
+  <rect x="14" y="56" width="1012" height="112" rx="9" fill="#e8f5e9" stroke="#2e7d32" stroke-width="2"/>
+  <text x="30" y="80" font-size="15" font-weight="bold" fill="#1b5e20">First question: "LEAST operational overhead" RAG? → Amazon Bedrock Knowledge Bases</text>
+  <text x="30" y="100" font-size="12">It ingests from connectors (S3, web, Confluence, SharePoint, Salesforce…), chunks, embeds, syncs incrementally, retrieves, reranks and cites.</text>
+  <text x="30" y="118" font-size="12">Pick only the <tspan font-weight="bold">backend store</tspan>:</text>
+  <g font-size="11">
+    <rect x="232" y="106" width="170" height="20" rx="10" fill="#fff" stroke="#2e7d32"/><text x="317" y="120" text-anchor="middle">OpenSearch Serverless</text>
+    <rect x="408" y="106" width="120" height="20" rx="10" fill="#fff" stroke="#2e7d32"/><text x="468" y="120" text-anchor="middle">Aurora PostgreSQL</text>
+    <rect x="534" y="106" width="176" height="20" rx="10" fill="#fff" stroke="#2e7d32"/><text x="622" y="120" text-anchor="middle">Neptune Analytics (GraphRAG)</text>
+    <rect x="716" y="106" width="90" height="20" rx="10" fill="#fff" stroke="#2e7d32"/><text x="761" y="120" text-anchor="middle">S3 Vectors ⚠</text>
+    <rect x="812" y="106" width="196" height="20" rx="10" fill="#fff" stroke="#2e7d32"/><text x="910" y="120" text-anchor="middle">Pinecone · Redis · MongoDB Atlas ⚠</text>
+  </g>
+  <text x="30" y="146" font-size="11.5" fill="#b71c1c">✗ Kendra with custom connectors to unify document systems · ✗ a knowledge base as a semantic cache</text>
+  <text x="30" y="161" font-size="11.5" fill="#555">Exact identifiers (part numbers) → turn on hybrid search · poor order → reranking · data changes → incremental sync (StartIngestionJob).</text>
+
+  <text x="14" y="192" font-size="13.5" font-weight="bold" fill="#333">Building or tuning it yourself? The stores</text>
+
+  <!-- grid: x 14 / 357 / 700, w 326; rows y 200, 372, 544, h 164 -->
+  <!-- Row 1 -->
+  <rect x="14" y="200" width="326" height="164" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="26" y="222" font-size="14" font-weight="bold" fill="#0d47a1">OpenSearch Serverless</text>
+  <text x="26" y="242" font-weight="bold">Managed vector search, no cluster to run;</text>
+  <text x="26" y="258" font-weight="bold">hybrid (keyword + vector); a common KB store</text>
+  <text x="26" y="276" fill="#555">Doesn't scale to zero: minimum capacity</text>
+  <text x="26" y="292" fill="#555">(OCUs) bills while idle ⚠</text>
+  <text x="26" y="312" fill="#333">Tells: "serverless vector search", "hybrid",</text>
+  <text x="26" y="328" fill="#333">"the KB's vector store"</text>
+  <text x="26" y="348" fill="#b71c1c">✗ "it scales to zero, so it's cheapest when idle"</text>
+
+  <rect x="357" y="200" width="326" height="164" rx="8" fill="#e3f2fd" stroke="#1565c0"/>
+  <text x="369" y="222" font-size="14" font-weight="bold" fill="#0d47a1">OpenSearch Service (managed domain)</text>
+  <text x="369" y="242" font-weight="bold">Full control: engine + algorithm (HNSW, IVF,</text>
+  <text x="369" y="258" font-weight="bold">PQ), shards + replicas, UltraWarm / cold + ISM,</text>
+  <text x="369" y="274" font-weight="bold">Neural plugin, custom relevance tuning</text>
+  <text x="369" y="292" fill="#555">A cluster to size, patch and run</text>
+  <text x="369" y="312" fill="#333">Tells: "fine-tune search relevancy", "sharding",</text>
+  <text x="369" y="328" fill="#333">"billions of vectors at high QPS"</text>
+  <text x="369" y="348" fill="#b71c1c">✗ IVF + PQ for more read QPS → replicas</text>
+
+  <rect x="700" y="200" width="326" height="164" rx="8" fill="#ede7f6" stroke="#4527a0"/>
+  <text x="712" y="222" font-size="14" font-weight="bold" fill="#311b92">Aurora PostgreSQL + pgvector</text>
+  <text x="712" y="242" font-weight="bold">Vectors next to relational data: SQL joins,</text>
+  <text x="712" y="258" font-weight="bold">complex filters, transactions, multi-tenant</text>
+  <text x="712" y="274" font-weight="bold">rows; also a KB backend</text>
+  <text x="712" y="292" fill="#555">Not a dedicated search engine at huge scale</text>
+  <text x="712" y="312" fill="#333">Tells: "already on PostgreSQL", "join with</text>
+  <text x="712" y="328" fill="#333">customer and order tables", "SQL filters"</text>
+
+  <!-- Row 2 -->
+  <rect x="14" y="372" width="326" height="164" rx="8" fill="#fff3e0" stroke="#e65100"/>
+  <text x="26" y="394" font-size="14" font-weight="bold" fill="#bf360c">Neptune Analytics</text>
+  <text x="26" y="414" font-weight="bold">GraphRAG: entities and their relationships,</text>
+  <text x="26" y="430" font-weight="bold">multi-hop questions; a KB backend</text>
+  <text x="26" y="448" fill="#555">Vectors live on graph nodes; queries combine</text>
+  <text x="26" y="464" fill="#555">similarity with graph traversal</text>
+  <text x="26" y="484" fill="#333">Tells: "relationships between", "multi-hop",</text>
+  <text x="26" y="500" fill="#333">"who is connected to", "citation network"</text>
+
+  <rect x="357" y="372" width="326" height="164" rx="8" fill="#fff3e0" stroke="#e65100"/>
+  <text x="369" y="394" font-size="14" font-weight="bold" fill="#bf360c">Amazon DocumentDB</text>
+  <text x="369" y="414" font-weight="bold">JSON documents already live in DocumentDB</text>
+  <text x="369" y="430" font-weight="bold">(MongoDB-compatible); vector search beside them</text>
+  <text x="369" y="448" fill="#555">Ingestion, chunking and embedding are all</text>
+  <text x="369" y="464" fill="#555">custom, so it loses to a KB on "least overhead"</text>
+  <text x="369" y="484" fill="#333">Tells: "existing MongoDB / DocumentDB",</text>
+  <text x="369" y="500" fill="#333">"semi-structured JSON"</text>
+
+  <rect x="700" y="372" width="326" height="164" rx="8" fill="#ede7f6" stroke="#4527a0"/>
+  <text x="712" y="394" font-size="14" font-weight="bold" fill="#311b92">Amazon RDS + documents in S3</text>
+  <text x="712" y="414" font-weight="bold">A structured index (tables, pgvector) whose</text>
+  <text x="712" y="430" font-weight="bold">rows point to documents in S3 (skill 1.4.1)</text>
+  <text x="712" y="448" fill="#555">The documents stay in S3; RDS holds the</text>
+  <text x="712" y="464" fill="#555">catalog, metadata and (optionally) vectors</text>
+  <text x="712" y="484" fill="#333">Tells: "existing RDS catalog", "document</text>
+  <text x="712" y="500" fill="#333">repository in S3"</text>
+
+  <!-- Row 3 -->
+  <rect x="14" y="544" width="326" height="164" rx="8" fill="#fffde7" stroke="#f9a825"/>
+  <text x="26" y="566" font-size="14" font-weight="bold" fill="#8d6e00">DynamoDB (beside the store)</text>
+  <text x="26" y="586" font-weight="bold">Metadata, chat history, agent memory, live</text>
+  <text x="26" y="602" font-weight="bold">operational data; zero-ETL into OpenSearch</text>
+  <text x="26" y="620" fill="#555">Vector indexes (SearchVectors) exist ⚠ but are</text>
+  <text x="26" y="636" fill="#555">newer: pick only if the stem is built around it</text>
+  <text x="26" y="656" fill="#333">Tells: "conversation history", "metadata with</text>
+  <text x="26" y="672" fill="#333">millisecond updates"</text>
+  <text x="26" y="692" fill="#b71c1c">✗ authorship metadata in DynamoDB → S3 metadata</text>
+
+  <rect x="357" y="544" width="326" height="164" rx="8" fill="#fffde7" stroke="#f9a825"/>
+  <text x="369" y="566" font-size="14" font-weight="bold" fill="#8d6e00">Amazon S3 Vectors ⚠</text>
+  <text x="369" y="586" font-weight="bold">Cost first: billions of vectors, queried rarely,</text>
+  <text x="369" y="602" font-weight="bold">slower queries are fine; also a KB backend</text>
+  <text x="369" y="620" fill="#555">Lower query throughput; keep the</text>
+  <text x="369" y="636" fill="#555">hot set in OpenSearch (tiered)</text>
+  <text x="369" y="656" fill="#333">Tells: "lowest storage cost", "archive",</text>
+  <text x="369" y="672" fill="#333">"infrequently queried"</text>
+
+  <rect x="700" y="544" width="326" height="164" rx="8" fill="#eceff1" stroke="#455a64"/>
+  <text x="712" y="566" font-size="14" font-weight="bold" fill="#263238">Amazon Kendra (enterprise search)</text>
+  <text x="712" y="586" font-weight="bold">Managed search over enterprise documents:</text>
+  <text x="712" y="602" font-weight="bold">built-in connectors, relevance tuning, FAQs</text>
+  <text x="712" y="620" fill="#555">Not a vector DB. RAG with least effort → KB;</text>
+  <text x="712" y="636" fill="#555">flexible relevance tuning at scale → OpenSearch</text>
+  <text x="712" y="656" fill="#333">Tells: "enterprise search", "minimal setup",</text>
+  <text x="712" y="672" fill="#333">"search with excerpts"</text>
+  <text x="712" y="692" fill="#b71c1c">✗ custom connectors → KB connectors</text>
+
+  <!-- semantic cache -->
+  <rect x="14" y="718" width="1012" height="62" rx="8" fill="#fce4ec" stroke="#ad1457"/>
+  <text x="26" y="740" font-size="13" font-weight="bold" fill="#880e4f">A semantic cache isn't a RAG store <tspan font-weight="normal" font-size="11.5" fill="#555">(the whole picture: the caching diagram)</tspan></text>
+  <text x="26" y="758">Query <tspan font-weight="bold">embeddings</tspan> + cached answers in <tspan font-weight="bold">MemoryDB for Valkey</tspan> (in-memory) or <tspan font-weight="bold">OpenSearch k-NN</tspan>,</text>
+  <text x="26" y="774">a Lambda: embed → search → threshold; a TTL per category. <tspan fill="#b71c1c">✗ a knowledge base · ✗ text pairs without embeddings · ✗ DAX / exact match</tspan></text>
+
+  <!-- tells -->
+  <rect x="14" y="790" width="1012" height="98" rx="8" fill="#fafafa" stroke="#999"/>
+  <text x="520" y="812" text-anchor="middle" font-weight="bold" font-size="14" fill="#222">The stem says → the store</text>
+  <text x="30" y="836" font-size="12.5"><tspan font-weight="bold" fill="#1b5e20">least overhead RAG</tspan> → KB · <tspan font-weight="bold" fill="#0d47a1">serverless + hybrid</tspan> → OpenSearch Serverless · <tspan font-weight="bold" fill="#0d47a1">tune relevance, shards, huge QPS</tspan> → OpenSearch managed</text>
+  <text x="30" y="858" font-size="12.5"><tspan font-weight="bold" fill="#311b92">SQL joins and filters</tspan> → Aurora pgvector · <tspan font-weight="bold" fill="#bf360c">relationships, multi-hop</tspan> → Neptune Analytics · <tspan font-weight="bold" fill="#8d6e00">cheapest, rarely queried</tspan> → S3 Vectors ⚠</text>
+  <text x="30" y="880" font-size="12.5"><tspan font-weight="bold" fill="#8d6e00">chat history, metadata</tspan> → DynamoDB beside the store · <tspan font-weight="bold" fill="#263238">enterprise document search</tspan> → Kendra · <tspan font-weight="bold" fill="#880e4f">"similar question asked before"</tspan> → semantic cache</text>
+</svg>
