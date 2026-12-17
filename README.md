@@ -2,7 +2,7 @@
 
 Compact study notes for the **AWS Certified Generative AI Developer – Professional (AIP-C01)** exam, written after a first-attempt pass in December 2026.
 
-**Read them here:** https://YOUR-USERNAME.github.io/aip-c01-field-notes/
+**Read them here:** https://mishra-avinash.github.io/Certification_notes/
 
 ## What's inside
 
