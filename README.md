@@ -1,4 +1,4 @@
-# AIP-C01 Field Notes
+# AWS AIP-C01 Study Notes: Generative AI Developer – Professional
 
 Compact study notes for the **AWS Certified Generative AI Developer – Professional (AIP-C01)** exam, written after a first-attempt pass in December 2026.
 
@@ -13,7 +13,7 @@ Compact study notes for the **AWS Certified Generative AI Developer – Professi
 - **Ladders** for MOST cost-effective and LEAST operational overhead questions.
 - **Numbers that decide answers**, and the out-of-scope services that show up as distractors.
 
-The page has a filter box: type a service or a problem (PII, 429, Cognito, chunking) to see only the matching rules. A PDF version is in this repository: [AIP-C01-Field-Notes.pdf](AIP-C01-Field-Notes.pdf).
+The page has a filter box: type a service or a problem (PII, 429, Cognito, chunking) to see only the matching rules. A PDF version is in this repository: [AWS-AIP-C01-Study-Notes-Generative-AI-Developer-Professional.pdf](AWS-AIP-C01-Study-Notes-Generative-AI-Developer-Professional.pdf).
 
 ## What these notes are not
 
